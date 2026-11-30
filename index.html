@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarkFolder v1.1.0</title>
+<!-- mf-version:1.1.0-exit -->
+<link id="favicon" rel="icon" type="image/x-icon" href="/favicon.ico?v=1.1.0-ico9">
+<!-- 12-01：favicon 用真实 ico 文件（浅底深标，与 exe 图标同源）；--app 窗口任务栏/左上角图标均取它 -->
+<style>
+/* ============================================================
+   马福 v1.0 主题变量（13 套全内置）
+   槽位：--bg 整页底 / --top 顶栏 / --panel 面板 / --paper 列表纸
+        --ink 正文字 / --sub 辅助字 / --acc 点缀主色 / --acc2 悬停
+        --btn 按钮底 / --line 分隔线 / --code 代码底 / --active 选中胶囊
+        --hover 悬停底 / --shadow 投影 / --radius 圆角 / --blur 毛玻璃
+   深色主题一律靠亮度差分层，blur 归零（暗礁：深色毛玻璃灰成一团）
+   ============================================================ */
+:root{ /* 钛空青 · 深色金属 · 默认 */
+  --bg:#101214; --top:#0d0f11; --panel:#171a1d; --paper:#1d2125; --line:#2a3138;
+  --ink:#d8dde2; --sub:#7d8790; --acc:#38c8d8; --acc2:#2fb2c1;
+  --btn:#1d2125; --code:#16191c; --active:rgba(56,200,216,.18); --hover:#242a30;
+  --shadow:0 8px 30px rgba(0,0,0,.35); --radius:10px; --blur:0px;
+  --btn-sh:0 1px 2px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.22); /* 按钮小投影：深色下收敛，浅色主题各套加重 */
+  /* v1.0.- 观感件：正文字号/字重（纸色覆盖只在用户取色时动态注入，默认不存在→跟随主题） */
+  --doc-size:15px; --doc-weight:400;
+}
+html[data-theme="yunbai"]{ /* 初雪白 · iOS 浅色观感 */
+  --bg:#f2f2f7; --top:#f2f2f7; --panel:#ffffff; --paper:#ffffff; --line:#c6c6c8;
+  --ink:#1c1c1e; --sub:#8e8e93; --acc:#007aff; --acc2:#0062cc;
+  --btn:#ffffff; --code:#f2f2f7; --active:rgba(0,122,255,.15); --hover:#eef0f3;
+  --shadow:0 8px 30px rgba(0,0,0,.08); --radius:12px; --blur:16px;
+  --btn-sh:0 1px 2px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.09),0 3px 10px rgba(0,0,0,.06);
+}
+html[data-theme="qingjian"]{ /* 抹茶青 · 豆沙绿护眼 · 阅见默认 */
+  --bg:#cfe6d0; --top:#cfe6d0; --panel:#eef5ea; --paper:#f2f8ec; --line:#b9d4bd;
+  --ink:#22302a; --sub:#5e7263; --acc:#2e7d54; --acc2:#256945;
+  --btn:#fbfdf8; --code:#e6f0e2; --active:rgba(46,125,84,.16); --hover:#e4efe0;
+  --shadow:0 8px 30px rgba(40,70,45,.12); --radius:10px; --blur:14px;
+  --btn-sh:0 1px 2px rgba(40,70,45,.18),0 2px 6px rgba(40,70,45,.12),0 3px 10px rgba(40,70,45,.07);
+}
+html[data-theme="obsidian"]{ /* 深空蓝 · 深蓝黑 */
+  --bg:#0b0d12; --top:#08090d; --panel:#10131a; --paper:#141824; --line:#232b3e;
+  --ink:#cdd3dc; --sub:#6f7885; --acc:#3ec9ff; --acc2:#2fb3e6;
+  --btn:#141824; --code:#0f1219; --active:rgba(62,201,255,.16); --hover:#1b2130;
+  --shadow:0 8px 30px rgba(0,0,0,.5); --radius:10px; --blur:0px;
+}
+html[data-theme="matte-dark"]{ /* 石墨灰 · 中性深灰 */
+  --bg:#191b1e; --top:#16181b; --panel:#202327; --paper:#24272b; --line:#303439;
+  --ink:#d3d5d8; --sub:#8a8f95; --acc:#6fa3ad; --acc2:#5f8f99;
+  --btn:#24272b; --code:#1d2024; --active:rgba(111,163,173,.18); --hover:#2b2f34;
+  --shadow:0 6px 24px rgba(0,0,0,.3); --radius:10px; --blur:0px;
+}
+html[data-theme="matte-light"]{ /* 月光灰 · 浅铝银灰 */
+  --bg:#d7d9db; --top:#d7d9db; --panel:#e2e4e6; --paper:#eceeef; --line:#c3c6c9;
+  --ink:#26292c; --sub:#7d838a; --acc:#3a6ea8; --acc2:#326094;
+  --btn:#eceeef; --code:#e4e7e9; --active:rgba(58,110,168,.15); --hover:#e0e3e5;
+  --shadow:0 8px 30px rgba(0,0,0,.1); --radius:10px; --blur:14px;
+  --btn-sh:0 1px 2px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.11),0 3px 10px rgba(0,0,0,.07);
+}
+html[data-theme="rose-dark"]{ /* 玫瑰金深 */
+  --bg:#1d1618; --top:#191315; --panel:#261d20; --paper:#2b2124; --line:#3d2f33;
+  --ink:#e6dbd5; --sub:#9c8b8d; --acc:#c48b82; --acc2:#ad746c;
+  --btn:#2b2124; --code:#221a1d; --active:rgba(196,139,130,.16); --hover:#33262a;
+  --shadow:0 8px 30px rgba(0,0,0,.35); --radius:10px; --blur:0px;
+}
+html[data-theme="champagne"]{ /* 香槟金深 */
+  --bg:#201c14; --top:#171410; --panel:#292418; --paper:#2e291c; --line:#453d29;
+  --ink:#e8e2d4; --sub:#a29a86; --acc:#d4b876; --acc2:#bfa465;
+  --btn:#2e291c; --code:#262216; --active:rgba(212,184,118,.16); --hover:#373020;
+  --shadow:0 8px 30px rgba(0,0,0,.35); --radius:10px; --blur:0px;
+}
+html[data-theme="carbon"]{ /* 碳纤维 · 近黑织纹 */
+  --bg:#0e0f10; --top:#0b0c0d; --panel:#151718; --paper:#191b1d; --line:#26292c;
+  --ink:#d6d9db; --sub:#848a8f; --acc:#b8bec4; --acc2:#a5abb1;
+  --btn:#191b1d; --code:#131517; --active:rgba(184,190,196,.16); --hover:#202326;
+  --shadow:0 8px 30px rgba(0,0,0,.5); --radius:8px; --blur:0px;
+}
+html[data-theme="bluedsteel"]{ /* 淬蓝钢 · 烤蓝钢件 */
+  --bg:#10151c; --top:#0d1218; --panel:#151c26; --paper:#1a2230; --line:#2c3a4c;
+  --ink:#d5dce4; --sub:#7e8fa1; --acc:#5e93c8; --acc2:#4f82b3;
+  --btn:#1a2230; --code:#131a24; --active:rgba(94,147,200,.16); --hover:#202b3b;
+  --shadow:0 8px 30px rgba(0,0,0,.4); --radius:10px; --blur:0px;
+}
+html[data-theme="yaohei"]{ /* 极夜黑 · iOS 纯黑 OLED */
+  --bg:#000000; --top:#000000; --panel:#1c1c1e; --paper:#2c2c2e; --line:#38383a;
+  --ink:#ffffff; --sub:#8e8e93; --acc:#0a84ff; --acc2:#0071e5;
+  --btn:#2c2c2e; --code:#1c1c1e; --active:rgba(10,132,255,.22); --hover:#3a3a3c;
+  --shadow:0 8px 30px rgba(0,0,0,.7); --radius:12px; --blur:0px;
+}
+html[data-theme="mahuang"]{ /* 蜜杏黄 · 奶油暖黄浅色 */
+  --bg:#f2e8d5; --top:#f5e6c8; --panel:#efe5cd; --paper:#faf5e6; --line:#e0d0a8;
+  --ink:#3d3628; --sub:#8c7f62; --acc:#b8860b; --acc2:#9c7109;
+  --btn:#fbf7ea; --code:#f1ebd8; --active:rgba(184,134,11,.15); --hover:#f0e6ce;
+  --shadow:0 8px 30px rgba(90,70,20,.12); --radius:10px; --blur:14px;
+  --btn-sh:0 1px 2px rgba(90,70,20,.2),0 2px 6px rgba(90,70,20,.13),0 3px 10px rgba(90,70,20,.08);
+}
+html[data-theme="yedeng"]{ /* 鎏金夜 · 深底鎏金 */
+  --bg:#262319; --top:#1f1d17; --panel:#2a271e; --paper:#2b2820; --line:#3a3527;
+  --ink:#ddd6c3; --sub:#a39b85; --acc:#c9a24e; --acc2:#b18f42;
+  --btn:#2e2b21; --code:#302c22; --active:rgba(201,162,78,.18); --hover:#373225;
+  --shadow:0 8px 30px rgba(0,0,0,.4); --radius:10px; --blur:0px;
+}
+html[data-theme="dousha"]{ /* 豆沙粉 · 浅粉稳重 */
+  --bg:#eedddd; --top:#f3d9d8; --panel:#f5e4e1; --paper:#fbf1ef; --line:#e0c7c4;
+  --ink:#4d3a38; --sub:#967572; --acc:#b05e6e; --acc2:#944c5b;
+  --btn:#fdf3f1; --code:#f4e5e1; --active:rgba(176,94,110,.15); --hover:#f2e0dd;
+  --shadow:0 8px 30px rgba(90,50,50,.1); --radius:10px; --blur:14px;
+  --btn-sh:0 1px 2px rgba(90,50,50,.18),0 2px 6px rgba(90,50,50,.12),0 3px 10px rgba(90,50,50,.08);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{--head-h:45px;--hbtn:34px;font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;
+  transition:background .25s,color .25s}
+/* 极简窗口：只留图标、顶栏压矮，保命按钮仍在顶栏（硬约束不破） */
+body.compact{--head-h:41px;--hbtn:30px}
+/* 12-01 东哥#2：compact 顶栏左右内边距与第二排 viewbar 统一为14px，两排按钮右端严格对齐 */
+body.compact header{padding:5px 14px;gap:5px}
+body.compact .t{display:none}
+/* 12-01 东哥：极简模式只藏顶栏等工具区文字，弹窗内 .t 恢复显示（否则退出确认窗全空） */
+body.compact dialog .t{display:inline}
+/* 11-30 东哥顶栏统一：高度以「中/EN」为标准；图标按钮一律正方形；组间距统一 */
+body.compact header>button:not(#btnLang),body.compact .theme-wrap>button{width:var(--hbtn);padding:0;font-size:16px}
+body.compact .logo b,body.compact .logo i,body.compact .ws,body.compact .sep{display:none}
+body.compact #btnLang{font-size:11px;padding:0 8px}
+/* 退出按钮：常驻醒目红底（不再只靠 hover 变红），窄屏 sticky 吸附右端不被顶栏溢出挤出 */
+#btnExit{background:#c0392b;color:#fff;font-weight:700;
+  box-shadow:0 2px 5px rgba(192,57,43,.35);position:sticky;right:0;z-index:9}
+#btnExit:hover{background:#a93226;color:#fff}
+body.compact #btnExit{background:#c0392b;color:#fff}
+
+body.compact #versionPanel.open{width:var(--ver-w,300px)}
+button,input,select{font-family:inherit}
+/* 11-30 东哥：按钮去轮廓——形态全靠圆角+阴影承担，边框只留占位；
+   底色=正文窗口底色调浅15%（color-mix 现算，全主题自动适配；旧 --btn 作不支持时的回退） */
+button{font-size:13px;padding:7px 13px;border-radius:5px;border:1px solid transparent;
+  background:var(--btn);background:color-mix(in srgb,var(--bg) 85%,#fff);
+  color:var(--ink);cursor:pointer;transition:all .15s;white-space:nowrap;
+  box-shadow:var(--btn-sh,0 1px 2px rgba(0,0,0,.25))}
+/* 透明底按钮不吃投影：框影会出卖它的轮廓 */
+button.ghost,.theme-menu .th-item,.tabs button{box-shadow:none}
+button:hover{color:var(--acc);background:color-mix(in srgb,var(--bg) 78%,#fff)}
+button.ghost,.theme-menu .th-item{background:transparent}
+button.primary,#btnImmersive,button.accent{background:var(--acc);color:#fff;
+  box-shadow:var(--acc-sh,0 2px 4px rgba(0,0,0,.25),0 3px 9px rgba(0,0,0,.14))}
+button.primary:hover,#btnImmersive:hover,button.accent:hover{background:var(--acc2);color:#fff;
+  box-shadow:var(--acc-sh,0 2px 4px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.18))}
+button.danger:hover{color:#e06060}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:disabled:hover{color:var(--ink);background:color-mix(in srgb,var(--bg) 85%,#fff)}
+.spacer{flex:1}
+
+/* ---------- 顶栏：保命按钮常驻 ---------- */
+/* 11-30 东哥：窄窗宽度不够时顶栏横向拖拉（隐藏滚动条），不再错乱；菜单打开时临时放开裁剪 */
+header{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+header::-webkit-scrollbar{display:none}
+header.popopen{overflow:visible}
+header{display:flex;align-items:center;gap:5px;padding:5px 14px;background:var(--top);
+  border-bottom:1px solid var(--line);flex-shrink:0;min-height:var(--head-h);position:relative;z-index:5}
+/* 12-01 东哥：按钮溢出时，顶栏间隙显示抓手光标（代表可横向拖动顶栏）；按钮自身 cursor:pointer 不受影响 */
+header.drag-ready{cursor:grab}
+header.drag-ready.dragging,header.drag-ready:active{cursor:grabbing}
+/* 子项禁止收缩：宽度不够时溢出触发横向拖拉，而不是把按钮压扁（压扁=scrollWidth不涨=拖拉失效的根因） */
+header>*{flex-shrink:0}
+header>.spacer{flex:1}
+/* 顶栏按钮高度以「中/EN」为标准统一（--hbtn）；带 .ico 的图标按钮锁正方形 */
+header>button,.theme-wrap>button{height:var(--hbtn);padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+/* 带文字的按钮不吃正方形规则（主题按钮曾被锁成34px方框，图标文字全溢出框外） */
+/* 12-01 东哥#2：锁死图标按钮为正方形 --hbtn，防 emoji 内容把它撑大（compact 下曾撑成34）导致两排对不齐 */
+header>button.ico{width:var(--hbtn);min-width:var(--hbtn);height:var(--hbtn);box-sizing:border-box;padding:0;font-size:16px}
+#btnLang{padding:0 9px;font-weight:700}
+/* 此组文字按钮宽度统一（东哥#4）：2字按钮锁同宽，吸收emoji宽度差 */
+body:not(.compact) header>button:not(.ico):not(#btnLang),body:not(.compact) .theme-wrap>button{min-width:72px}
+/* 青色点缀只留给沉浸按钮（东哥：这个颜色只用于全屏） */
+#btnImmersive{background:var(--acc);color:#fff}
+#btnImmersive:hover{background:var(--acc2);color:#fff}
+.logo{display:flex;align-items:center;gap:9px;margin-right:4px}
+.logo img{width:26px;height:26px;display:block}   /* 东哥 PS 成稿 LOGO，浅深双形随主题切 */
+.logo b{font-size:16px;letter-spacing:.3px;font-weight:700}
+.logo b span{color:var(--acc)}
+.logo i{font-style:normal;font-size:11px;color:var(--sub)}
+.ws{font-size:12px;color:var(--sub);background:var(--paper);border:1px solid var(--line);
+  border-radius:20px;padding:5px 12px;max-width:260px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;direction:rtl}
+.sep{width:1px;height:22px;background:var(--line);margin:0 1px;flex-shrink:0}
+/* 主题按钮 + 弹出菜单（当前主题高亮） */
+.theme-wrap{position:relative}
+.theme-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:25;
+  display:none;min-width:190px;padding:6px}
+.theme-menu.show{display:block}
+.theme-menu .th-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  border-color:transparent;background:transparent;font-size:12px;padding:8px 10px;border-radius:5px}
+.theme-menu .th-item .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;
+  border:1px solid var(--line)}
+.theme-menu .th-item .sw{width:20px;height:20px;border-radius:5px;flex-shrink:0;
+  border:1px solid var(--line)}
+.theme-menu .th-item.on{background:var(--active);border-color:var(--acc);color:var(--acc);font-weight:700}
+.theme-menu .th-item.on .dot{background:var(--acc);border-color:var(--acc)}
+
+/* ---------- 主体三栏 ---------- */
+main{flex:1;display:flex;overflow:hidden;position:relative}
+#sidebar{width:var(--tree-w,270px);flex-shrink:0;background:var(--panel);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;
+  backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));transition:width .2s}
+/* 竖分割拖拽条：不占视觉重量，hover 才亮；宽度存 state.json */
+.splitter{width:7px;flex-shrink:0;cursor:col-resize;position:relative;z-index:3;background:transparent}
+.splitter::after{content:"";position:absolute;top:0;bottom:0;left:3px;right:3px;background:var(--line);opacity:.4}
+.splitter:hover::after,.splitter.drag::after{background:var(--acc);opacity:.95}
+body.dragging{user-select:none;cursor:col-resize}
+body.sidebar-off #sidebar{width:0!important;border-right:none}
+body.sidebar-off #treeSplitter,body:not(.has-right) #verSplitter,body.immersive #treeSplitter{display:none}
+/* D4 修复：沉浸态对比栏(diffing)时保留版本栏竖分割条，允许左右拖动 */
+body.immersive.diffing #verSplitter{display:block!important}
+#treeHead{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+#filter{width:100%;font-size:13px;padding:8px 12px 8px 30px;border:1px solid var(--line);
+  border-radius:9px;outline:none;background:var(--paper);color:var(--ink)}
+#filter:focus{border-color:var(--acc)}
+.filter-wrap{position:relative}
+.filter-wrap::before{content:"⌕";position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  color:var(--sub);font-size:16px}
+#tree{flex:1;overflow:auto;padding:8px}
+.node .row{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:8px;
+  cursor:pointer;font-size:13px;white-space:nowrap;user-select:none}
+.node .row:hover{background:var(--hover)}
+.node .row.active{background:var(--active);color:var(--acc);font-weight:600}
+/* D3 文件夹清除按钮：行内小按钮，默认淡显、hover 显红，不抢视觉 */
+.node .row.dim{opacity:.42}
+.node .ico{flex-shrink:0;width:16px;text-align:center;font-size:12px}
+.node .nm{overflow:hidden;text-overflow:ellipsis}
+.tree-children{margin-left:14px;border-left:1px solid var(--line);padding-left:5px}
+.hit{box-shadow:inset 0 0 0 1px var(--acc)}
+
+#content{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);min-width:0}
+#viewbar{display:flex;align-items:center;gap:5px;padding:5px 14px;border-bottom:1px solid var(--line);
+  flex-shrink:0;background:var(--panel)}
+#viewbar .fname{font-weight:700;font-size:14px}
+#viewbar .fmeta{font-size:11px;color:var(--sub);margin-right:5px}
+/* 11-30 东哥：下排按钮与顶栏同规格同对齐——高度 --hbtn、组间距 5px、右端 14px 与上排同列 */
+#viewbar button{height:var(--hbtn);box-sizing:border-box;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;
+  gap:5px;min-width:72px;font-size:13px}
+body.compact #viewbar button{width:var(--hbtn);min-width:var(--hbtn);padding:0;font-size:16px}
+body.compact #viewbar .fmeta{display:none}
+#view{flex:1;overflow:auto;padding:30px 44px 80px;background:var(--paper-override,var(--paper))}
+#view .doc{max-width:840px;margin:0 auto;line-height:1.8;font-size:var(--doc-size);font-weight:var(--doc-weight)}
+#editor{flex:1;display:none;flex-direction:column;padding:16px 22px;background:var(--paper-override,var(--paper))}
+#editor textarea{flex:1;font-family:Consolas,"Microsoft YaHei",monospace;font-size:calc(var(--doc-size) - 1px);
+  line-height:1.7;padding:16px;border:1px solid var(--line);border-radius:12px;outline:none;
+  resize:none;background:var(--bg);color:var(--ink)}
+#editor textarea:focus{border-color:var(--acc)}
+
+/* ---------- 版本栏（右栏滑入） ---------- */
+#versionPanel{width:0;flex-shrink:0;background:var(--panel);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;overflow:hidden;transition:width .25s;backdrop-filter:blur(var(--blur))}
+#versionPanel.open{width:var(--ver-w,300px)}
+.vp-head{padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;
+  display:flex;align-items:center;gap:8px;min-width:var(--ver-w,300px)}
+.vp-body{overflow:auto;padding:10px;min-width:var(--ver-w,300px)}
+.vitem{position:relative;padding:9px 10px 9px 18px;margin-bottom:7px;border-radius:9px;
+  background:var(--paper);font-size:12px;cursor:pointer;border:1px solid transparent}
+.vitem:hover{border-color:var(--line)}
+.vitem.cur{background:var(--active);border-color:var(--acc)}
+.vitem::before{content:"";position:absolute;left:6px;top:14px;width:7px;height:7px;
+  border-radius:50%;background:var(--acc)}
+.vitem .vt{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.vitem .vb{font-weight:700;color:var(--acc)}
+.vitem .vm{color:var(--sub);font-size:11px;margin-top:3px}
+.vitem .vactions{display:flex;gap:6px;margin-top:7px}
+.vitem .vactions button{padding:3px 8px;font-size:11px}
+.vsep{height:20px;border-left:1px dashed var(--line);margin-left:9px}
+
+/* diff 视图 */
+#diffView{display:none;flex-direction:column;height:100%}
+.diff-legend{padding:8px 14px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}
+.diff-rows{overflow:auto;padding:10px;font-family:Consolas,monospace;font-size:12px;line-height:1.6}
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:1px}
+.drow span{padding:2px 6px;border-radius:3px;white-space:pre-wrap;word-break:break-all}
+.drow .equal span{color:var(--sub)}
+.drow .del span:first-child{background:rgba(224,96,96,.15);color:#e08080}
+.drow .add span:last-child{background:rgba(80,180,120,.15);color:#6fd39b}
+.drow .rep span:first-child{background:rgba(224,160,96,.15)}
+.drow .rep span:last-child{background:rgba(96,180,224,.15)}
+
+/* 空态 */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--sub);gap:12px;text-align:center;padding:30px}
+.empty .big img{width:64px;height:64px;display:block;opacity:.35}
+.empty p{font-size:14px;max-width:460px;line-height:1.7}
+
+/* Markdown 样式 */
+.doc h1,.doc h2,.doc h3,.doc h4{margin:1.2em 0 .5em;line-height:1.35}
+.doc h1{font-size:27px;border-bottom:2px solid var(--line);padding-bottom:9px}
+.doc h2{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:1.6em}
+.doc h3{font-size:17px}.doc h4{font-size:15px;color:var(--sub)}
+.doc p{margin:.6em 0}
+.doc code{background:var(--code);border-radius:4px;padding:1px 6px;font-family:Consolas,monospace;font-size:.9em;color:var(--acc)}
+.doc pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;margin:.8em 0}
+.doc pre code{background:none;padding:0;color:var(--ink)}
+.doc blockquote{border-left:3px solid var(--acc);background:var(--active);padding:9px 16px;margin:.8em 0;border-radius:0 8px 8px 0}
+.doc table{border-collapse:collapse;margin:.8em 0;width:100%;font-size:.95em}
+.doc th,.doc td{border:1px solid var(--line);padding:7px 12px;text-align:left}
+.doc th{background:var(--code);font-weight:700}
+.doc ul,.doc ol{margin:.6em 0;padding-left:1.8em}
+.doc li{margin:.25em 0}
+.doc hr{border:none;border-top:1px solid var(--line);margin:1.5em 0}
+.doc img{max-width:100%;border-radius:8px}
+.doc a{color:var(--acc);text-decoration:none}.doc a:hover{text-decoration:underline}
+
+/* 底纹层（参数化：类型/颜色/间距/粗细/浓度/自定义图片，纹理全部 CSS 生成，零依赖） */
+#paperLayer{position:absolute;inset:var(--head-h) 0 0 0;pointer-events:none;z-index:0;
+  opacity:var(--dim,.28);background-repeat:repeat;background-position:0 0}
+main{position:relative;z-index:1}
+/* header 单独抬高：主题菜单 / 底纹面板挂在顶栏下，必须盖过 main 才能被看见 */
+header{position:relative;z-index:6}
+
+/* 弹窗 */
+dialog{border:none;border-radius:16px;padding:0;box-shadow:var(--shadow);width:540px;max-width:92vw;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-head{padding:15px 20px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.dlg-head small{font-weight:400;font-size:12px;color:var(--sub)}
+.dlg-body{padding:16px 20px;max-height:62vh;overflow:auto}
+.dlg-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+input.txt{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;outline:none;background:var(--paper);color:var(--ink)}
+input.txt:focus{border-color:var(--acc)}
+.hint{font-size:12px;color:var(--sub);margin-top:9px;line-height:1.6}
+/* 内置文件夹浏览器 */
+.breadcrumb{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:2px 0 10px}
+.breadcrumb span{background:var(--code);padding:3px 8px;border-radius:6px;cursor:pointer;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.breadcrumb span:hover{color:var(--acc)}
+.br-sep{opacity:.5}
+.folder-list{border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:260px;background:var(--paper);min-height:120px}
+.folder-row{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line)}
+.folder-row:last-child{border-bottom:none}
+.folder-row:hover{background:var(--hover)}
+.folder-row .ic{color:var(--acc);font-size:15px}
+.folder-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-row .go{font-size:11px;color:var(--sub)}
+.folder-empty{padding:30px 12px;text-align:center;color:var(--sub);font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs button{border-radius:5px 5px 0 0;border-color:transparent;background:transparent}
+.tabs button.on{color:var(--acc);border-bottom:2px solid var(--acc);font-weight:700}
+.trash-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);
+  border-radius:9px;margin-bottom:8px;font-size:13px;background:var(--paper)}
+.trash-item .nm{font-weight:600}
+.trash-item .meta{color:var(--sub);font-size:11px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);
+  color:var(--paper);padding:11px 20px;border-radius:10px;font-size:13px;opacity:0;
+  transition:opacity .3s;pointer-events:none;z-index:99;box-shadow:var(--shadow)}
+.toast.show{opacity:.96}
+.pop{position:absolute;top:46px;right:14px;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);z-index:20;display:none;min-width:230px}
+.pop.show{display:block}
+.pop label{font-size:12px;color:var(--sub);display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.pop .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pop .row button{font-size:11px;padding:5px 9px}
+
+/* 沉浸态：侧栏顶栏收起，保留 viewbar（全屏下编辑/对比/退出同排、等高同距） */
+body.immersive header,body.immersive #sidebar,body.immersive #versionPanel{display:none}
+/* 对比时临时放出版本栏承载 diff 结果（退出按钮已在左侧工具栏，不再冲突） */
+body.immersive.diffing #versionPanel{display:block}
+/* D8（11-30 二次验收重做）：对比状态本身全屏——diffView 铺满整窗，不是只在窄版本栏里全宽 */
+body.diff-full #diffView{position:fixed;inset:0;z-index:150;width:100vw;height:100vh;background:var(--bg);display:flex!important}
+body.diff-full #diffView .diff-legend{position:sticky;top:0;z-index:2;background:var(--panel)}
+/* 全屏对比：滚动条必须贴整窗右边缘——不能限宽居中，padding-right 留出滚动条空间 */
+body.diff-full #diffView .diff-rows{flex:1;max-width:none;margin:0;width:100%;font-size:14px;line-height:1.8;padding:10px 18px 10px 10px}
+/* versionPanel 设为 contents：父容器不出盒子，diffView 的 fixed 才能铺满整窗 */
+body.diff-full #versionPanel{display:contents!important}
+body.diff-full header,body.diff-full #sidebar,body.diff-full #treeSplitter,body.diff-full #content,body.diff-full #verSplitter,body.diff-full #imEdge{display:none!important}
+#imEdge{position:fixed;left:0;top:0;width:8px;height:100%;z-index:50;display:none}
+body.immersive #imEdge{display:block}
+/* D5 修复：原 #imExit{display:none} 特异性(1,0,0) 被 #viewbar button{display:inline-flex}(1,0,1) 覆盖，
+   导致非沉浸态也泄漏出"退出全屏"按钮。用 #viewbar #imExit 提高特异性到(2,0,0) */
+#viewbar #imExit{display:none}
+body.immersive #viewbar #imExit{display:inline-flex;align-items:center}
+
+/* 开机动画：默认不播（黑窗口不常驻）；仅首开播一次，1.4 秒收尾 */
+#splash{display:none;position:fixed;inset:0;z-index:200;background:var(--bg);
+  flex-direction:column;align-items:center;justify-content:center;gap:2px}
+body.firstRun #splash{display:flex;animation:splashIn 2.6s ease forwards}
+#splash img{width:270px;height:270px;display:block;position:relative;left:-7px;top:11px}
+body.firstRun #splash img{animation:logoPulse 2.6s ease forwards}
+#splash .brand{font-size:46px;font-weight:700;letter-spacing:1px;color:var(--ink);position:relative;left:-24px;top:-33px}
+#splash .brand span{color:var(--acc)}
+#splash .tag{font-size:12px;color:var(--sub);position:relative;left:-24px;top:-33px}
+@keyframes splashIn{0%{opacity:0}22%{opacity:1}68%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes logoPulse{0%{transform:scale(.92);opacity:0}22%{transform:scale(1);opacity:1}68%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:0}}
+/* 主界面：默认立即可见；仅首开等 splash 播完再淡入 */
+#app{display:flex;flex-direction:column;flex:1;min-height:0}
+body.firstRun #app{opacity:0;animation:appIn .6s ease 2.2s forwards}
+@keyframes appIn{to{opacity:1}}
+
+/* ===== D1 适配所有用户电脑：窄屏 / 高 DPI / 不同浏览器 ===== */
+/* 窄屏（<1100px）：左右栏自动收窄，正文优先 */
+@media (max-width:1100px){
+  :root{--tree-w:210px;--ver-w:240px}
+  #view{padding:20px 24px 60px}
+  .node .row{font-size:12px;padding:5px 7px}
+}
+/* 极窄屏（<820px）：侧栏与版本栏改为可收起的浮层思维——默认更窄，保证正文可读 */
+@media (max-width:820px){
+  :root{--tree-w:170px;--ver-w:200px}
+  #view{padding:14px 16px 40px}
+  #viewbar{gap:5px;padding:5px 14px}  /* 12-01 东哥#2：窄屏也保持14px右边距，与顶栏按钮上下对齐 */
+  #viewbar button{min-width:0;padding:0 8px;font-size:12px}
+  .doc{max-width:100%}
+}
+/* 高 DPI 缩放（如 150%/200%）：控件不被挤压、文字不糊 */
+@media (min-resolution:120dpi){
+  .node .row{font-size:13px}
+  #viewbar button{min-height:var(--hbtn)}
+}
+/* Firefox/Edge 对 backdrop-filter 支持差异：不支持时已有纯色 panel 兜底，无需额外处理。
+   单文件前端只用标准 HTML/CSS/ES2020，Chrome/Edge/Firefox/Safari 均可直接打开。 */
+</style>
+</head>
+<body>
+
+<!-- 开机动画：东哥 PS 成稿 LOGO（透明单形，浅深双形随主题切） -->
+<div id="splash">
+  <img id="splashLogo" alt="MarkFolder">
+  <div class="brand">Mark<span>Folder</span></div>
+  <div class="tag" id="splashTag">AI 安全文件工作台</div>
+</div>
+
+<div id="app">
+<header>
+  <div class="logo">
+    <img id="headLogo" alt="MF">
+    <b>Mark<span>Folder</span></b>
+  </div>
+  <div class="ws" id="wslabel" title="">未打开工作区</div>
+  <button id="btnOpen" class="accent" title="弹窗选择文件夹并加载">📂 <span class="t">加载文件夹</span></button>
+  <div class="sep"></div>
+  <!-- 三个保命按钮：一个不进右键菜单，全部顶栏可见 -->
+  <button id="btnNew" title="新建文件（v0 起点）">📝 <span class="t">新建</span></button>
+  <button id="btnSave" title="另存为新版本（原件不动）">💾 <span class="t">另存</span></button>
+  <button id="btnDel" class="danger" title="删除（进程序回收站）">🗑 <span class="t">删除</span></button>
+  <button id="btnRestore" title="还原（仅人可操作）">↩ <span class="t">还原</span></button>
+  <div class="sep"></div>
+  <button id="btnVersion" title="展开/收起版本时间线">🕘 <span class="t">版本</span></button>
+  <button id="btnTrash" title="程序回收站">🗑 <span class="t">回收站</span></button>
+  <div class="spacer"></div>
+  <div class="theme-wrap">
+    <button id="btnTheme" title="切换主题">◐ <span class="t">主题</span></button>
+    <div class="theme-menu" id="themeMenu"></div>
+  </div>
+  <button id="btnPaper" title="自定义：底纹 / 字体 / 正文底色">▤ <span class="t">自定义</span></button>
+  <button id="btnAgent" title="复制 agent 接入信息（地址 + token + 规程）">🔗 <span class="t">接入</span></button>
+  <button id="btnLang" title="切换界面语言">中 / EN</button>
+  <button id="btnSidebar" class="ico" title="收起/展开左边栏">◧</button>
+  <button id="btnCompact" class="ico" title="极简窗口 / 完整顶栏">⊟</button>
+  <button id="btnExit" class="danger" title="退出程序：关闭后台服务，下次启动不会有旧进程残留">⏻ <span class="t">退出</span></button>
+</header>
+
+<main>
+  <div id="paperLayer"></div>
+  <aside id="sidebar">
+    <div id="treeHead"><div class="filter-wrap"><input id="filter" type="text" placeholder="筛选文件名…" disabled></div><button id="btnClearTree" class="ghost" title="清空目录栏（仅清显示，不删磁盘文件）" style="margin-top:6px;width:100%;font-size:11px">🗑 <span class="t">清空目录栏</span></button></div>
+    <div id="tree"></div>
+  </aside>
+  <div class="splitter" id="treeSplitter" title="拖动调整左边栏宽度"></div>
+  <section id="content">
+    <div id="viewbar" style="display:none">
+      <span class="fname" id="fname"></span><span class="fmeta" id="fmeta"></span>
+      <div class="spacer"></div>
+      <button id="btnEdit" title="编辑当前文件（保存自动生成新版本，原件不动）">✎ <span class="t">编辑</span></button>
+      <button id="btnDiff" title="对比任意两版">⇄ <span class="t">对比</span></button>
+      <button id="btnImmersive" title="沉浸阅读态（全屏）">⛶ <span class="t">全屏</span></button>
+      <button id="imExit" title="退出沉浸阅读态（也可按 Esc）">⛶ <span class="t">退出全屏</span></button>
+    </div>
+    <div id="view">
+      <div class="empty" id="emptyView">
+        <div class="big"><img id="emptyLogo" alt=""></div>
+        <p id="emptyTip"><b>三步上手：</b><br>① 点顶栏「📂 加载文件夹」，选一个放 md 文档的目录；<br>② 左侧目录树点任意 md 文件即可阅读；<br>③ 点「✏️ 编辑」修改，保存自动生成新版本——原件永远不动。</p>
+        <p id="agentTip" style="margin-top:14px;font-size:13px;max-width:560px;line-height:1.8;color:var(--sub)"><b>🤖 AI 助手（agent）接入：</b><br>马福自带本机接口（127.0.0.1:8620，21 个），AI 助手可代你读、写、检索工作区。<br>接入方法：点顶栏 🔗 链接按钮，接入信息（地址＋令牌＋规程）一键复制，发给你的 AI 助手即可；它调接口时带请求头 <code>X-MaFu-Token</code>（令牌也存在程序文件夹的 <code>token.json</code> 里）。<br>规矩：agent 新建只落「01-新文件专用」、不能动「03-标准」；还原/清空回收站只有你本人能点；每一次写操作都记入审计日志。</p>
+      </div>
+    </div>
+    <div id="editor">
+      <textarea id="editBox" spellcheck="false"></textarea>
+      <div style="display:flex;gap:10px;margin-top:10px;justify-content:flex-end">
+        <button id="btnCancelEdit" title="放弃修改并关闭编辑器">取消</button>
+        <button id="btnSave2" class="primary" title="保存改动（自动生成新版本，原件不动）">💾 保存新版本（原件不动）</button>
+      </div>
+    </div>
+  </section>
+  <div class="splitter" id="verSplitter" title="拖动调整版本栏宽度"></div>
+  <aside id="versionPanel">
+    <div class="vp-head" id="vpHead">🕘 <span class="t">版本时间线</span><div class="spacer"></div>
+      <button id="btnCompact" class="ghost" title="压缩历史（保留原件+最近10版，更早版本移入回收站，可还原）">压缩</button>
+      <button id="btnVpClose" class="ghost" title="收起">✕</button></div>
+    <div class="vp-body" id="vpBody"></div>
+    <div id="diffView" style="flex:1;display:none;flex-direction:column">
+      <div class="diff-legend"><span id="diffLegend"><span class="t">版本对比</span></span>
+        <button id="btnDiffFull" title="对比栏全屏/恢复" style="float:right;padding:2px 8px;font-size:11px;margin-left:6px">⛶ 本栏全屏</button>
+        <button id="btnDiffBack" title="返回阅读视图" style="float:right;padding:2px 8px;font-size:11px">返回</button></div>
+      <div class="diff-rows" id="diffRows"></div>
+    </div>
+  </aside>
+</main>
+<div id="imEdge" title="移回边缘退出沉浸"></div>
+<div class="pop" id="paperPop" style="min-width:300px">
+  <label>正文字号 <span id="fsVal">15px</span></label>
+  <input type="range" id="fsRange" min="12" max="22" step="1" value="15">
+  <label style="margin-top:10px">文字粗细</label>
+  <div class="row" id="fwBtns"><button data-fw="300" title="细体">细</button><button data-fw="400" title="标准粗细">常规</button><button data-fw="600" title="加粗">加粗</button></div>
+  <label style="margin-top:12px">纹理类型</label>
+  <div class="row" id="texBtns"><button data-tex="">无</button><button data-tex="h">细横纹（拉丝）</button><button data-tex="v">竖纹</button><button data-tex="d45">斜纹 45°</button><button data-tex="d135">斜纹 135°</button><button data-tex="grid">网格</button><button data-tex="dot">点阵</button></div>
+  <label style="margin-top:12px">纹理颜色</label>
+  <div class="row" id="texColorBtns"><button data-tc="ink">跟随正文</button><button data-tc="acc">点缀色</button><button data-tc="custom">自定义</button><input type="color" id="texColor" value="#7d8790" style="width:34px;height:28px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--paper);cursor:pointer" title="自定义纹理颜色"></div>
+  <label style="margin-top:12px">线条间距 <span id="texGapVal">4px</span></label>
+  <input type="range" id="texGap" min="2" max="16" value="4">
+  <label style="margin-top:10px">线条粗细 <span id="texWVal">1px</span></label>
+  <input type="range" id="texW" min="0.1" max="4" step="0.1" value="1">
+  <label style="margin-top:12px">正文底色（临时覆盖当前主题）</label>
+  <div class="row" style="align-items:center">
+    <input type="color" id="paperColor" value="#f2f8ec" style="width:34px;height:28px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--paper);cursor:pointer" title="覆盖正文底色">
+    <button id="btnPaperColorReset" title="恢复当前主题默认底色">恢复主题默认</button>
+    <span id="paperColorTip" style="font-size:11px;color:var(--sub)">跟随主题</span>
+  </div>
+  <label style="margin-top:12px">自定义图片（点「选择文件」加载）</label>
+  <div class="row" style="align-items:center">
+    <button id="texFileBtn" title="选一张图片做底纹">选择文件</button>
+    <input type="file" id="texFile" accept="image/*" hidden>
+    <span id="texFileName" style="font-size:11px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px">未选择</span>
+    <button id="btnTexImageClear" title="清除自定义图片">清</button>
+  </div>
+  <label style="margin-top:10px">图片形式</label>
+  <div class="row" id="texImgModeBtns">
+    <button data-imode="cover">平铺</button><button data-imode="tile">阵列</button>
+    <button data-imode="stretch">拉伸</button><button data-imode="rot" id="texRotBtn" title="每点一次，图片旋转 90°">旋转</button>
+  </div>
+  <label style="margin-top:12px">遮罩浓度 <span id="dimVal">28%</span></label>
+  <input type="range" id="dimRange" min="0" max="80" value="28">
+  <div class="row"><button id="btnResetView" title="观感全部恢复默认">复原</button><button id="btnReplayIntro" class="t" title="重播一次开场动画，不改变默认行为">重播开场动画</button></div>
+</div>
+</div><!-- /app -->
+
+<!-- 弹窗：打开文件夹 -->
+<dialog id="dlgOpen">
+  <div class="dlg-head">打开文件夹 <small>浏览选择，或直接输入完整路径</small></div>
+  <div class="dlg-body">
+    <input id="openPath" class="txt" type="text" placeholder="当前文件夹路径（可在下方点选，也可粘贴）">
+    <div class="breadcrumb" id="brCrumb"></div>
+    <div class="folder-list" id="folderList"><div class="folder-empty"><span class="t">加载中…</span></div></div>
+    <p class="hint">点文件夹名进入下一层，点「选定」即用当前路径打开。「系统选择窗口」走 Windows 原生对话框。只有该目录内的文件可见可改；全程本地，文件不出你的电脑。</p>
+  </div>
+  <div class="dlg-foot">
+    <button id="openSysDlg" title="用 Windows 系统对话框选择">系统选择窗口</button>
+    <div class="spacer" style="flex:1"></div>
+    <button id="openCancel" title="取消打开">取消</button>
+    <button id="openBrowseUp" title="返回上一级">↑ 上级</button>
+    <button id="openGo" class="primary" title="选定并打开该文件夹">选定并打开</button>
+  </div>
+</dialog>
+
+<!-- 弹窗：新建 -->
+<dialog id="dlgNew">
+  <div class="dlg-head">新建文件 <small>v0 起点，重名自动加 -01，不覆盖</small></div>
+  <div class="dlg-body">
+    <input id="newPath" class="txt" type="text" placeholder="例：01-新文件专用\会议记录.md">
+    <p class="hint">新建只允许落在工作区内。建议放进「01-新文件专用」文件夹，与定稿规范一致。</p>
+  </div>
+  <div class="dlg-foot"><button id="newCancel" title="取消新建">取消</button><button id="newGo" class="primary" title="创建文件">新建</button></div>
+</dialog>
+
+<!-- 弹窗：回收站（三段式页签，还原/清空仅人可见） -->
+<dialog id="dlgTrash">
+  <div class="dlg-head">程序回收站 <small>清空才送系统回收站，仍是最后一道捞回机会</small></div>
+  <div class="dlg-body">
+    <div class="tabs"><button class="on" data-tab="prog">程序回收站</button><button data-tab="sys">系统回收站</button><button data-tab="perm">永久区</button></div>
+    <div id="tab-prog"><div id="trashList"></div></div>
+    <div id="tab-sys" style="display:none"><p class="hint">系统回收站由操作系统管理，马福不越权操作。从系统回收站还原请在资源管理器里进行。</p></div>
+    <div id="tab-perm" style="display:none"><p class="hint">永久删除不在马福的能力范围内——这里永远是空的，是刻意的兜底设计。</p></div>
+  </div>
+  <div class="dlg-foot"><button id="trashClose" title="关闭回收站">关闭</button><button id="trashEmpty" class="danger" title="清空回收站（不可还原，慎点）">清空程序回收站</button></div>
+</dialog>
+
+<!-- 弹窗：版本对比 -->
+<dialog id="dlgDiffPick">
+  <div class="dlg-head">对比版本 <small>选两个版本，只标改动</small></div>
+  <div class="dlg-body" id="diffPickList"></div>
+  <div class="dlg-foot"><button id="diffPickCancel" title="取消对比选择">取消</button></div>
+</dialog>
+
+<!-- 弹窗：退出确认（可勾选以后不再提示） -->
+<dialog id="dlgExit">
+  <div class="dlg-head"><span class="t">退出马福</span></div>
+  <div class="dlg-body">
+    <p class="hint"><span class="t">确定退出马福？后台服务会一并关闭，文档数据不会丢。</span></p>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;cursor:pointer">
+      <input type="checkbox" id="exitNoAsk"><span class="t">以后不再提示</span>
+    </label>
+  </div>
+  <div class="dlg-foot">
+    <button id="exitCancel"><span class="t">取消</span></button>
+    <button id="exitConfirm" class="danger" style="background:#c0392b;color:#fff;font-weight:700"><span class="t">退出</span></button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 中英字典（一个版本可切换，存 state） ============
+   v1.1.0 补丁：所有可见 UI 文案（弹窗 / 观感面板 / toast / 确认框）统一在 EN 里。
+   中文原文当 key，英文当 value；切语言时遍历文本节点按 key 替换。 */
+const EN = {
+  /* 顶栏 */
+  "打开文件夹":"Open folder","加载文件夹":"Load folder","加载书架":"Load shelf","新建":"New","另存":"Save as","删除":"Delete","还原":"Restore",
+  "版本":"Versions","回收站":"Recycle bin","程序回收站":"App recycle bin","底纹":"Appearance","观感":"Appearance","接入":"Connect","编辑":"Edit","对比":"Diff",
+  "版本时间线":"Version timeline","AI 安全文件工作台":"AI-safe local document workstation",
+  "清空目录栏":"Clear tree view","主题":"Theme","自定义":"Custom","退出全屏":"Exit fullscreen","全屏":"Fullscreen","重播开场动画":"Replay intro","退出":"Exit",
+  "未打开工作区":"No workspace opened","压缩":"Compact","筛选文件名…":"Filter files…",
+  /* 编辑 / 对比 */
+  "取消":"Cancel","💾 保存新版本（原件不动）":"💾 Save new version (original untouched)",
+  "版本对比":"Version comparison","返回":"Back","查看":"View",
+  "⛶ 本栏全屏":"⛶ Full panel","⤢ 恢复":"⤢ Restore",
+  /* 打开文件夹弹窗 */
+  "浏览选择，或直接输入完整路径":"Browse or paste a full path",
+  "当前文件夹路径（可在下方点选，也可粘贴）":"Folder path (pick below or paste)",
+  "加载中…":"Loading…","（空文件夹）":"(empty folder)","未发现磁盘分区":"No drives found",
+  "加载失败：":"Load failed: ","进入 ›":"Enter ›","此电脑":"This PC",
+  "点文件夹名进入下一层，点「选定」即用当前路径打开。「系统选择窗口」走 Windows 原生对话框。只有该目录内的文件可见可改；全程本地，文件不出你的电脑。":"Click a folder name to go deeper; click 'Select and open' to use the current path. 'System dialog' opens the native Windows picker. Only files inside that folder are visible or editable; everything stays on this machine.",
+  "系统选择窗口":"System dialog","↑ 上级":"↑ Up","选定并打开":"Select and open",
+  /* 新建弹窗 */
+  "新建文件":"New file","v0 起点，重名自动加 -01，不覆盖":"Starts at v0; duplicates get -01, never overwritten",
+  "例：01-新文件专用\\会议记录.md":"e.g. 01-New files\\meeting.md",
+  "新建只允许落在工作区内。建议放进「01-新文件专用」文件夹，与定稿规范一致。":"New files must stay inside the workspace. Prefer the '01-New files' folder.",
+  /* 回收站 */
+  "清空才送系统回收站，仍是最后一道捞回机会":"Emptying sends items to the system recycle bin — one last chance to recover",
+  "系统回收站":"System recycle bin","永久区":"Permanent",
+  "系统回收站由操作系统管理，马福不越权操作。从系统回收站还原请在资源管理器里进行。":"The system recycle bin is managed by Windows; MarkFolder won't touch it. Restore there via File Explorer.",
+  "永久删除不在马福的能力范围内——这里永远是空的，是刻意的兜底设计。":"Permanent deletion is out of scope — this tab stays empty by design.",
+  "关闭":"Close","清空程序回收站":"Empty app recycle bin","回收站是空的。":"Recycle bin is empty.","原位置 ":"Original: ",
+  "还没有版本。点「保存新版本」生成第一个历史版本。":"No versions yet. Click 'Save as' to create the first version.",
+  "已覆盖主题":"Theme overridden",
+  /* 对比选择 */
+  "对比版本":"Compare versions","选两个版本，只标改动":"Pick two versions; only changes are marked",
+  "以当前文件为 A，选 B 版本对比：":"Current file is A; pick version B to compare:",
+  /* 观感面板 */
+  "正文字号":"Font size","文字粗细":"Font weight","细":"Thin","常规":"Normal","加粗":"Bold",
+  "纹理类型":"Texture type","无":"None","细横纹（拉丝）":"Fine horizontal (brushed)","竖纹":"Vertical",
+  "斜纹 45°":"Diagonal 45°","斜纹 135°":"Diagonal 135°","网格":"Grid","点阵":"Dots",
+  "纹理颜色":"Texture color","跟随正文":"Follow text","点缀色":"Accent","线条间距":"Line spacing","线条粗细":"Line weight",
+  "正文底色（临时覆盖当前主题）":"Paper color (temporarily overrides theme)","恢复主题默认":"Reset to theme default","跟随主题":"Follow theme",
+  "自定义图片（点「选择文件」加载）":"Custom image (click 'Choose file' to load)","选择文件":"Choose file","未选择":"None chosen","清":"Clear",
+  "图片形式":"Image fit","平铺":"Cover","阵列":"Tile","拉伸":"Stretch","旋转":"Rotate","遮罩浓度":"Overlay opacity","复原":"Reset",
+  /* toast / 确认框（带 {n} 占位符的用 tf()，其余整句用 tr()） */
+  "尚未打开工作区":"No workspace opened yet",
+  "先打开一个文件，再看它的版本历史":"Open a file first, then view its version history",
+  "压缩历史：保留原件 + 最近 {0} 个版本，更早的版本会移进回收站（可还原）。确定继续？":"Compact history: keep the original + latest {0} versions; older ones move to the recycle bin (restorable). Continue?",
+  "已压缩 {0} 个旧版本进回收站（可还原）":"Compacted {0} old versions into recycle bin (restorable)",
+  "没有需要压缩的旧版本":"No old versions to compact","压缩失败：{0}":"Compact failed: {0}",
+  "至少要有两个版本才能对比":"Need at least two versions to compare",
+  "已生成新版本：{0}":"New version created: {0}",
+  "确定删除「{0}」？\n会先进入程序回收站，只有你能还原和清空。":"Delete '{0}'?\nIt goes to the app recycle bin first; only you can restore or empty it.",
+  "已移入程序回收站（Ctrl+Z 可撤销）":"Moved to app recycle bin (Ctrl+Z to undo)",
+  "已删除，可在「回收站」还原（Ctrl+Z 撤销）":"Deleted — restore from the recycle bin (Ctrl+Z to undo)",
+  "目录栏已清空（磁盘文件未改动，点「加载书架」重新载入）":"Tree view cleared (no disk files changed; click 'Load shelf' to reload)",
+  "目录栏已清空（未删除任何文件）":"Tree view cleared (no files deleted)","没有可撤销的删除":"Nothing to undo",
+  "已撤销删除，文件已还原：{0}":"Undo done, restored: {0}","撤销失败：{0}　可到回收站手动还原":"Undo failed: {0} — restore manually from the recycle bin",
+  "已还原":"Restored","清空程序回收站？\n文件将送入系统回收站（还有最后一道捞回机会）。":"Empty app recycle bin?\nItems go to the system recycle bin (one last chance to recover).",
+  "已清空 {0} 项 → 系统回收站":"Emptied {0} items → system recycle bin","工作区已打开：{0}":"Workspace opened: {0}",
+  "请先选一个文件夹":"Pick a folder first","选择中…":"Choosing…",
+  "已取消，或系统对话框未能弹出——可直接用上方列表浏览":"Cancelled, or the system dialog failed to open — use the list above instead",
+  "系统窗口出错：{0}　可直接用列表浏览":"System dialog error: {0} — use the list above instead",
+  "已恢复主题默认纸色":"Paper color reset to theme default","接入信息已复制，发给AI 助手即可":"Access info copied — send it to your AI assistant",
+  "复制失败：{0}":"Copy failed: {0}","极简窗口":"Compact window","完整顶栏":"Full toolbar",
+  "图片请小于 2M":"Image must be under 2 MB","图片已加载":"Image loaded","请先选择一张图片":"Choose an image first",
+  "已旋转 {0}°":"Rotated {0}°","已清除自定义图片":"Custom image cleared","已复原":"Reset to defaults",
+  "已新建：{0}":"Created: {0}","⚠ {0}":"⚠ {0}",
+  /* 退出 */
+  "退出马福":"Exit MarkFolder","关闭后台服务，文档数据不会丢":"Stops the background service; your documents are safe",
+  "以后不再提示":"Don't ask again",
+  "确定退出马福？后台服务会一并关闭，文档数据不会丢。":"Exit MarkFolder? The background service will close too. Your documents are safe.",
+  "马福已退出，可以关闭这个窗口了。":"MarkFolder exited. You can close this window now.",
+  "退出失败，请在任务管理器结束 MarkFolder.exe。":"Exit failed. Please end MarkFolder.exe in Task Manager."
+};
+const I18N = {
+  zh: Object.assign(Object.fromEntries(Object.keys(EN).map(k=>[k,k])), {
+    emptyTip:"<b>三步上手：</b><br>① 点顶栏「📂 加载文件夹」，选一个放 md 文档的目录；<br>② 左侧目录树点任意 md 文件即可阅读；<br>③ 点「✏️ 编辑」修改，保存自动生成新版本——原件永远不动。",
+    agentTip:"<b>🤖 AI 助手（agent）接入：</b><br>马福自带本机接口（127.0.0.1:8620，21 个），AI 助手可代你读、写、检索工作区。<br>接入方法：点顶栏 🔗 链接按钮，接入信息（地址＋令牌＋规程）一键复制，发给你的 AI 助手即可；它调接口时带请求头 <code>X-MaFu-Token</code>（令牌也存在程序文件夹的 <code>token.json</code> 里）。<br>规矩：agent 新建只落「01-新文件专用」、不能动「03-标准」；还原/清空回收站只有你本人能点；每一次写操作都记入审计日志。"
+  }),
+  en: Object.assign({}, EN, {
+    emptyTip:"<b>3 steps to start:</b><br>① Click '📂 Load folder' and pick a directory with md files;<br>② Click any md file in the left tree to read;<br>③ Click '✏️ Edit' to modify — every save creates a new version, the original is never touched.",
+    agentTip:"<b>🤖 AI assistant (agent) access:</b><br>MarkFolder ships a local API (127.0.0.1:8620, 21 endpoints) so AI assistants can read, write and search the workspace for you.<br>How to connect: click the 🔗 button in the top bar — the access info (address + token + rules) is copied to your clipboard; send it to your AI assistant, which passes the <code>X-MaFu-Token</code> header on every call (the token also lives in <code>token.json</code> next to the program).<br>Rules: agents create files only under '01-新文件专用' and cannot touch '03-标准'; restoring/emptying the trash is human-only; every write is recorded in the audit log."
+  })
+};
+/* D9：按钮/元素的 title 提示（tooltip）中英字典。dataset.zh 存原文当稳定 key，切语言实时替换 */
+const TIPS = {
+  "细体":"Thin",
+  "标准粗细":"Normal weight",
+  "加粗":"Bold",
+  "空文件夹":"Empty folder",
+  "内容过多，未全部载入（可调大上限后刷新）":"Too many items, not all loaded (raise the limit and refresh)",
+
+  "弹窗选择文件夹并加载":"Pick a folder in the built-in browser and load it",
+  "新建文件（v0 起点）":"New file (starts at v0)",
+  "另存为新版本（原件不动）":"Save as a new version (original untouched)",
+  "删除（进程序回收站）":"Delete (to app recycle bin)",
+  "还原（仅人可操作）":"Restore (human only)",
+  "展开/收起版本时间线":"Show/hide version timeline",
+  "程序回收站":"App recycle bin",
+  "切换主题":"Switch theme",
+  "自定义：底纹 / 字体 / 正文底色":"Customize: texture / font / background color",
+  "复制 agent 接入信息（地址 + token + 规程）":"Copy agent access info (URL + token + rules)",
+  "清空目录栏（仅清显示，不删磁盘文件）":"Clear tree view (display only, no files deleted)",
+  "切换界面语言":"Switch interface language",
+  "收起/展开左边栏":"Collapse/expand left sidebar",
+  "极简窗口 / 完整顶栏":"Compact window / full toolbar",
+  "沉浸阅读态":"Immersive reading mode",
+  "沉浸阅读态（全屏）":"Immersive mode (fullscreen)",
+  "退出程序：关闭后台服务，下次启动不会有旧进程残留":"Exit app (stop background service; no leftover process on next launch)",
+  "拖动调整左边栏宽度":"Drag to resize the left sidebar",
+  "编辑当前文件（保存自动生成新版本，原件不动）":"Edit current file (saving creates a new version, original untouched)",
+  "对比任意两版":"Compare any two versions",
+  "退出沉浸阅读态（也可按 Esc）":"Exit immersive mode (or press Esc)",
+  "拖动调整版本栏宽度":"Drag to resize the version panel",
+  "压缩历史（保留原件+最近10版，更早版本移入回收站，可还原）":"Compact history (keep original + latest 10 versions; older ones to recycle bin, restorable)",
+  "收起":"Collapse",
+  "返回阅读视图":"Back to reading view",
+  "对比栏全屏/恢复":"Fullscreen / restore the diff panel",
+  "移回边缘退出沉浸":"Move to the left edge to exit immersive mode",
+  "放弃修改并关闭编辑器":"Discard changes and close the editor",
+  "保存改动（自动生成新版本，原件不动）":"Save changes (auto new version, original untouched)",
+  "自定义纹理颜色":"Custom texture color",
+  "覆盖正文底色":"Override background color",
+  "恢复当前主题默认底色":"Restore current theme default background",
+  "选一张图片做底纹":"Pick an image as texture",
+  "清除自定义图片":"Clear custom image",
+  "每点一次，图片旋转 90°":"Click to rotate the image 90°",
+  "观感全部恢复默认":"Reset all appearance to default",
+  "重播一次开场动画，不改变默认行为":"Replay the intro animation once (no setting change)",
+  "用 Windows 系统对话框选择":"Use Windows system dialog",
+  "取消打开":"Cancel open",
+  "返回上一级":"Go up one level",
+  "选定并打开该文件夹":"Select and open this folder",
+  "取消新建":"Cancel new file",
+  "创建文件":"Create file",
+  "关闭回收站":"Close recycle bin",
+  "清空回收站（不可还原，慎点）":"Empty recycle bin (irreversible, use with care)",
+  "取消对比选择":"Cancel diff selection",
+  "拖动调整":"Drag to resize"
+};
+let LANG = "zh";
+function t(s){ return (I18N[LANG]&&I18N[LANG][s]) || s; }
+function translateTitles(root){
+  const scope=root||document;
+  scope.querySelectorAll?.("[title]").forEach(e=>{
+    if(!e.dataset.zh) e.dataset.zh=e.getAttribute("title")||"";
+    const k=e.dataset.zh;
+    e.setAttribute("title", LANG==="en" ? (TIPS[k]||k) : k);
+  });
+}
+/* 通用文本节点翻译：凡文本节点命中字典 key 就替换，切回中文用 dataset 存的原文还原。
+   跳过：脚本/样式、用户数据区（目录树/文件名/正文/文件路径/版本列表/toast 里的变量值）。
+   这样弹窗标题、观感面板、按钮、提示语这些硬编码中文也能随语言切换。 */
+const NO_TRANS_SEL="script,style,.t,#tree,#folderList,#diffRows,#view,#editBox,#fname,#fmeta,#emptyLogo,#toast,#openPath,#newPath,#diffLegend,.doc,.node,.vitem,.trash-item,.crumb,#breadcrumb,#brCrumb";
+const MF_ORIGINALS=new WeakMap();   // 文本节点 → 固化中文原文，切语言不丢 key
+const EN_VALUES=new Set(Object.values(EN));
+function translateNodes(root){
+  const scope=root||document, dict=I18N[LANG]||{};
+  const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT,{
+    acceptNode(n){
+      if(!n.nodeValue||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+      const p=n.parentElement; if(!p)return NodeFilter.FILTER_REJECT;
+      if(p.closest(NO_TRANS_SEL))return NodeFilter.FILTER_REJECT;
+      const cur=n.nodeValue.trim();
+      // 命中条件：固化过原文 / 是中文 key / 是已知英文 value（切回中文时能反查）
+      if(!MF_ORIGINALS.has(n) && !EN[cur] && !EN_VALUES.has(cur))return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const list=[]; let n; while(n=walker.nextNode())list.push(n);
+  list.forEach(node=>{
+    let zh=MF_ORIGINALS.get(node);
+    if(zh===undefined){
+      const cur=node.nodeValue.trim();
+      if(EN[cur]!==undefined) zh=cur;                       // 首次是中文原文
+      else { for(const k in EN){ if(EN[k]===cur){zh=k;break;} } } // 首次已是英文（反查）
+      if(zh===undefined)zh=cur;
+      MF_ORIGINALS.set(node,zh);
+    }
+    node.nodeValue = dict[zh] || zh;
+  });
+}
+function applyLang(){
+  document.documentElement.lang = LANG==="zh"?"zh-CN":"en";
+  translateTitles(document);
+  // .t 元素：用独立的 data-tzh 存按钮文本原文，避免与 title 的 data-zh 冲突
+  // （如"重播开场动画"按钮的 title 是长句，曾经被误当成文本 key 导致翻不出来）
+  document.querySelectorAll(".t").forEach(e=>{
+    if(!e.dataset.tzh) e.dataset.tzh=e.textContent.trim();
+    const k=e.dataset.tzh;
+    e.textContent=(I18N[LANG]&&I18N[LANG][k])||k;
+  });
+  // 通用文本节点（弹窗 / 面板 / 按钮 / 提示语）
+  translateNodes(document);
+  // placeholder 也走字典
+  document.querySelectorAll("[placeholder]").forEach(e=>{
+    if(!e.dataset.phZh)e.dataset.phZh=e.getAttribute("placeholder");
+    const k=e.dataset.phZh;
+    e.setAttribute("placeholder",(I18N[LANG]&&I18N[LANG][k])||k);
+  });
+  document.getElementById("splashTag").textContent=t("AI 安全文件工作台");
+  const tip=document.getElementById("emptyTip"); if(tip) tip.innerHTML=t("emptyTip");
+  const atip=document.getElementById("agentTip"); if(atip) atip.innerHTML=t("agentTip");
+  document.title = "MarkFolder v1.1.0";
+}
+
+/* ============ 主题 ============ */
+/* 14 套主题名统一格式：中文「名 · 深/浅」，英文「Name · D/L」 */
+const THEMES = [
+  ["titanium","钛空青 · 深"],["yunbai","初雪白 · 浅"],["qingjian","抹茶青 · 浅"],
+  ["obsidian","深空蓝 · 深"],["matte-dark","石墨灰 · 深"],["matte-light","月光灰 · 浅"],
+  ["rose-dark","玫瑰金 · 深"],["champagne","香槟金 · 深"],["carbon","碳纤维 · 深"],
+  ["bluedsteel","淬蓝钢 · 深"],["yaohei","极夜黑 · 深"],["mahuang","蜜杏黄 · 浅"],
+  ["yedeng","鎏金夜 · 深"],["dousha","豆沙粉 · 浅"]
+];
+const THEME_LABEL_EN = {"钛空青 · 深":"Titan Cyan · D","初雪白 · 浅":"First Snow · L","抹茶青 · 浅":"Matcha · L",
+ "深空蓝 · 深":"Deep Space · D","石墨灰 · 深":"Graphite · D","月光灰 · 浅":"Moonlight · L","玫瑰金 · 深":"Rose Gold · D",
+ "香槟金 · 深":"Champagne · D","碳纤维 · 深":"Carbon Fiber · D","淬蓝钢 · 深":"Quenched Steel · D","极夜黑 · 深":"Polar Night · D",
+ "蜜杏黄 · 浅":"Honey Apricot · L","鎏金夜 · 深":"Gilt Night · D","豆沙粉 · 浅":"Bean Pink · L"};
+/* 主题明暗表：决定用白形还是深灰形 LOGO */
+const THEME_DARK = {titanium:1,yunbai:0,qingjian:0,obsidian:1,"matte-dark":1,"matte-light":0,
+  "rose-dark":1,champagne:1,carbon:1,bluedsteel:1,yaohei:1,mahuang:0,yedeng:1,dousha:0};
+/* 东哥 PS 成稿 LOGO（透明单形 base64 内嵌，随主题深浅自动切白形/深灰形） */
+const LOGO_WHITE="data:image/png;base64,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";
+const LOGO_DARK ="data:image/png;base64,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";
+let THEME = "titanium", DIM = 28, TEX = "", FIRST = true;
+/* 底纹自定义参数 */
+let TEX_TC = "ink", TEX_CUSTOM = "#7d8790", TEX_GAP = 4, TEX_W = 1, TEX_IMG = "", TEX_IMG_ANG = 0, TEX_IMG_MODE = "cover", COMPACT = true;
+/* 观感件：正文字号/字重/纸色覆盖（纸色为空＝跟随主题，一键可恢复） */
+let DOC_SIZE = 15, DOC_WEIGHT = 400, PAPER_COLOR = "";
+function buildThemeSel(){
+  const menu=document.getElementById("themeMenu"); menu.innerHTML="";
+  THEMES.forEach(([id,name])=>{
+    const label=(LANG==="en"&&THEME_LABEL_EN[name])?THEME_LABEL_EN[name]:name;
+    const b=document.createElement("button"); b.className="th-item"+(id===THEME?" on":"");
+    b.dataset.theme=id;
+    const sw=document.createElement("span"); sw.className="sw";
+    // 色卡小样：取该主题主色，浅色主题用纸白、深色主题用底黑
+    sw.style.background=(id==="titanium"?"#38c8d8":THEME_SWATCH[id]||"#888");
+    const dot=document.createElement("span"); dot.className="dot";
+    const tx=document.createElement("span"); tx.textContent=label;
+    b.appendChild(dot); b.appendChild(sw); b.appendChild(tx);
+    b.onclick=e=>{e.stopPropagation();closeThemeMenu();applyTheme(id);};
+    menu.appendChild(b);
+  });
+}
+const THEME_SWATCH={yunbai:"#007aff",qingjian:"#2e7d54",obsidian:"#3ec9ff","matte-dark":"#6fa3ad",
+  "matte-light":"#3a6ea8","rose-dark":"#c48b82",champagne:"#d4b876",carbon:"#b8bec4",bluedsteel:"#5e93c8",
+  yaohei:"#0a84ff",mahuang:"#b8860b",yedeng:"#c9a24e",dousha:"#b05e6e"};
+function applyLogo(){
+  const src=THEME_DARK[THEME]?LOGO_WHITE:LOGO_DARK;
+  const h=document.getElementById("headLogo"), sp=document.getElementById("splashLogo"), fv=document.getElementById("favicon"), ep=document.getElementById("emptyLogo");
+  if(h)h.src=src; if(sp)sp.src=src; if(ep)ep.src=src;  // favicon 不再动态覆盖：改走 /favicon.ico 真实文件（12-01 东哥：data-URL 图标 Chrome --app 不认，任务栏会退回地球标）
+}
+function applyTheme(id){
+  THEME=id; document.documentElement.setAttribute("data-theme",id==="titanium"?"":id);
+  buildThemeSel(); applyLogo();
+  applyPaper(); applyPaperColor(); storeState({theme:id});
+}
+function closeThemeMenu(){document.getElementById("themeMenu").classList.remove("show");document.querySelector("header").classList.remove("popopen");}
+
+/* 观感件：字号/字重只作用于界面壳与正文渲染，不改用户 md 原文 */
+function applyType(){
+  const h=document.documentElement;
+  h.style.setProperty("--doc-size",DOC_SIZE+"px");
+  h.style.setProperty("--doc-weight",String(DOC_WEIGHT));
+  const fs=document.getElementById("fsRange"), fv=document.getElementById("fsVal");
+  if(fs)fs.value=DOC_SIZE;
+  if(fv)fv.textContent=DOC_SIZE+"px";
+  document.querySelectorAll("#fwBtns button").forEach(b=>{
+    b.style.borderColor=(+b.dataset.fw===DOC_WEIGHT)?"var(--acc)":"";
+  });
+}
+function applyPaperColor(){
+  const h=document.documentElement;
+  if(PAPER_COLOR) h.style.setProperty("--paper-override",PAPER_COLOR);
+  else h.style.removeProperty("--paper-override");
+  const pc=document.getElementById("paperColor"), tip=document.getElementById("paperColorTip");
+  if(pc){
+    const cur=PAPER_COLOR||getComputedStyle(h).getPropertyValue("--paper").trim();
+    if(/^#[0-9a-fA-F]{6}$/.test(cur))pc.value=cur;
+  }
+  if(tip)tip.textContent=PAPER_COLOR?t("已覆盖主题"):t("跟随主题");
+}
+function typePatch(){return{docSize:DOC_SIZE,docWeight:DOC_WEIGHT,paperColor:PAPER_COLOR};}
+function texColor(){
+  if(TEX_TC==="acc") return "var(--acc)";
+  if(TEX_TC==="custom") return TEX_CUSTOM;
+  return "var(--ink)";
+}
+/* 由参数生成纹理 CSS：纯 CSS 图案 + 可选自定义图片（dataURL） */
+function buildTexCss(){
+  const c=texColor(), gap=TEX_GAP, w=TEX_W;
+  // 比例缩放下，不足 1 物理像素的线会被浏览器舍成 0 → 线条消失。
+  // 按设备像素比保底：显示值仍是 w，渲染至少占 1 个物理像素。
+  const we=Math.max(w, 1/(window.devicePixelRatio||1));
+  let bg="none", size="auto";
+  if(TEX==="h")      {bg=`repeating-linear-gradient(0deg,${c} 0 ${we}px,transparent ${we}px ${gap}px)`; size=`100% ${gap}px`;}
+  else if(TEX==="v") {bg=`repeating-linear-gradient(90deg,${c} 0 ${we}px,transparent ${we}px ${gap}px)`; size=`${gap}px 100%`;}
+  else if(TEX==="d45")  bg=`repeating-linear-gradient(45deg,${c} 0 ${we}px,transparent ${we}px ${gap}px)`;
+  else if(TEX==="d135") bg=`repeating-linear-gradient(-45deg,${c} 0 ${we}px,transparent ${we}px ${gap}px)`;
+  else if(TEX==="grid"){bg=`linear-gradient(${c} ${we}px,transparent ${we}px),linear-gradient(90deg,${c} ${we}px,transparent ${we}px)`; size=`${gap*5}px ${gap*5}px`;}
+  else if(TEX==="dot") {bg=`radial-gradient(circle,${c} ${we}px,transparent ${we+0.5}px)`; size=`${gap*2}px ${gap*2}px`;}
+  let repeat="repeat";
+  if(TEX_IMG){
+    bg=`url("${TEX_IMG}")`;
+    // 平铺=整幅一张铺满；阵列=重复平铺（大一点）；拉伸=变形填满窗口
+    if(TEX_IMG_MODE==="tile"){ size=`${Math.max(64,gap*16)}px auto`; repeat="repeat"; }
+    else if(TEX_IMG_MODE==="stretch"){ size="100% 100%"; repeat="no-repeat"; }
+    else { size="cover"; repeat="no-repeat"; }   // cover 默认
+  }
+  return {bg,size,repeat};
+}
+function applyPaper(){
+  const layer=document.getElementById("paperLayer");
+  layer.style.setProperty("--dim",(DIM/100).toFixed(2));
+  const {bg,size,repeat}=buildTexCss();
+  layer.style.backgroundImage=bg;
+  layer.style.backgroundSize=size;
+  layer.style.backgroundRepeat=repeat;
+  document.getElementById("dimVal").textContent=DIM+"%";
+  document.getElementById("dimRange").value=DIM;
+  document.getElementById("texGapVal").textContent=TEX_GAP+"px";
+  document.getElementById("texGap").value=TEX_GAP;
+  document.getElementById("texWVal").textContent=TEX_W+"px";
+  document.getElementById("texW").value=TEX_W;
+  document.getElementById("texColor").value=TEX_CUSTOM;
+  document.querySelectorAll("#texBtns button").forEach(b=>b.style.borderColor=(b.dataset.tex||"")===TEX?"var(--acc)":"");
+  document.querySelectorAll("#texColorBtns button").forEach(b=>b.style.borderColor=b.dataset.tc===TEX_TC?"var(--acc)":"");
+  document.querySelectorAll("#texImgModeBtns button[data-imode]").forEach(b=>{if(b.dataset.imode!=="rot")b.style.borderColor=b.dataset.imode===TEX_IMG_MODE?"var(--acc)":"";});
+}
+function texPatch(){return{paper:TEX,texTc:TEX_TC,texCustom:TEX_CUSTOM,texGap:TEX_GAP,texW:TEX_W,texImg:TEX_IMG,texImgAng:TEX_IMG_ANG,texImgMode:TEX_IMG_MODE,dim:DIM};}
+function storeState(patch){ api("/api/state",{ui:patch}).catch(()=>{}); }
+
+/* ============ 通用 ============ */
+const $=s=>document.querySelector(s);
+/* tr()：动态文案翻译，只做整句精确匹配——绝不做片段替换，避免误伤文件名/路径
+   （路径里若含"版本""新建"等词被翻成英文就出错了）。带变量的消息用 tf()。 */
+function tr(s){
+  s=String(s); if(LANG!=="en")return s;
+  return EN[s]!==undefined?EN[s]:s;
+}
+/* tf()：带变量的消息模板。中文模板里用 {0}{1} 占位数，字典英文值同样用占位符；
+   只翻译模板、再回填变量，变量内容永远不参与翻译。 */
+function tf(tpl,...vars){
+  if(LANG!=="en")return tpl.replace(/\{(\d+)\}/g,(_,i)=>vars[+i]??"");
+  const out=EN[tpl]!==undefined?EN[tpl]:tpl;
+  return out.replace(/\{(\d+)\}/g,(_,i)=>vars[+i]??"");
+}
+function confirmT(msg){return confirm(tr(msg));}
+function toast(msg){const t=$("#toast");t.textContent=tr(msg);t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300);}
+async function api(path,body){
+  const opt=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{};
+  const r=await fetch(path,opt); let j={}; try{j=await r.json();}catch(e){}
+  if(!r.ok) throw new Error(j.error||("请求失败 "+r.status)); return j;
+}
+let TREE=null,FILTER="",CUR=null,VERSIONS=[]; let userOpened=false; // 12-01：手点过文件=true，挡住首开引导的定时器抢位
+let DELETE_STACK=[]; // 本次会话删除栈：供 Ctrl+Z 撤销（从回收站还原刚删的文件）
+
+/* ============ 目录树 ============ */
+function renderTree(){
+  const box=$("#tree");
+  if(!TREE){box.innerHTML=tr('<div class="empty" style="padding:40px 8px"><p>尚未打开工作区</p></div>');return;}
+  box.innerHTML=""; box.appendChild(buildNode(TREE,true));
+}
+function filterMatch(node){
+  if(!FILTER)return{show:true,hit:false};
+  if(node.type==="file"){const h=node.name.toLowerCase().includes(FILTER);return{show:h,hit:h};}
+  const kids=(node.children||[]).map(filterMatch).filter(k=>k.show);
+  const selfHit=node.name.toLowerCase().includes(FILTER);
+  return{show:kids.length>0||selfHit,hit:selfHit,kids};
+}
+function buildNode(node,isRoot){
+  const wrap=document.createElement("div"); wrap.className="node";
+  const row=document.createElement("div"); row.className="row";
+  const m=filterMatch(node); if(!m.show){wrap.style.display="none";return wrap;}
+  if(node.type==="dir"){
+    const open0=isRoot||FILTER!==""||node.name===TREE.name;
+    // 11-30 东哥#1：空文件夹独立图标（🗀），不参与开合；有内容的仍用 📂/📁 开合
+    const emptyDir=!(node.children&&node.children.length);
+    // D2：服务端超限截断的节点标 truncated，显示 "…" 且提示"内容过多未全部载入"，不再是空文件夹
+    const truncated=node.truncated===true;
+    row.innerHTML=`<span class="ico"${emptyDir?' title="空文件夹"':''}${truncated?' title="内容过多，未全部载入（可调大上限后刷新）"':''}>${truncated?"…":(emptyDir?"🗀":(open0?"📂":"📁"))}</span><span class="nm">${esc(node.name)}</span>`;
+    if(m.hit)row.classList.add("hit");
+    const kids=document.createElement("div"); kids.className="tree-children"; kids.style.display=(open0&&!emptyDir)?"":"none";
+    row.onclick=()=>{if(emptyDir)return;const open=kids.style.display!=="none";kids.style.display=open?"none":"";
+      row.querySelector(".ico").textContent=open?"📁":"📂";};
+    wrap.appendChild(row);
+    (node.children||[]).filter(c=>c.type==="dir").forEach(c=>{const n=buildNode(c);if(n)kids.appendChild(n);});
+    (node.children||[]).filter(c=>c.type==="file").forEach(c=>{const n=buildNode(c);if(n)kids.appendChild(n);});
+    wrap.appendChild(kids);
+  }else{
+    const kb=node.size>1048576?(node.size/1048576).toFixed(1)+"M":(node.size/1024).toFixed(0)+"K";
+    row.innerHTML=`<span class="ico">📄</span><span class="nm">${esc(node.name)}</span>`;
+    row.title=kb; if(m.hit)row.classList.add("hit");
+    if(CUR&&CUR.path===node.path)row.classList.add("active");
+    row.dataset.path=node.path; row.onclick=()=>openFile(node);
+    wrap.appendChild(row);
+  }
+  return wrap;
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ============ 阅读 / 编辑 / 版本 ============ */
+async function openFile(node){
+  userOpened=true; // 12-01 东哥：任何手动打开都算数，首开引导定时器不得再顶掉
+  if(FIRST){ FIRST=false; try{storeState({firstRun:false});}catch(e){} } // 首启引导只来一次
+  const j=await api("/api/file?p="+encodeURIComponent(node.path)); CUR=j;
+  document.querySelectorAll(".row.active").forEach(e=>e.classList.remove("active"));
+  document.querySelectorAll(`[data-path="${CSS.escape(node.path)}"]`).forEach(e=>e.classList.add("active"));
+  $("#viewbar").style.display="";
+  $("#fname").textContent=j.name;
+  $("#fmeta").textContent=`${(j.size/1024).toFixed(0)} K · ${new Date(j.mtime*1000).toLocaleString(LANG==="zh"?"zh-CN":"en-US")}`;
+  const v=$("#view"); v.innerHTML="";
+  if(/\.(md|markdown)$/i.test(j.name)){
+    const doc=document.createElement("div"); doc.className="doc"; doc.innerHTML=mdRender(j.content); v.appendChild(doc);
+  }else{
+    const pre=document.createElement("pre");
+    pre.style.cssText="white-space:pre-wrap;font-size:14px;line-height:1.7;max-width:840px;margin:0 auto";
+    pre.textContent=j.content; v.appendChild(pre);
+  }
+  v.querySelectorAll("img[data-rel]").forEach(img=>{img.src="/api/raw?p="+encodeURIComponent(img.dataset.rel);});
+  await loadVersions(node.path);
+}
+async function loadVersions(p){
+  try{
+    const j=await api("/api/versions?p="+encodeURIComponent(p));
+    VERSIONS=j.versions; $("#vpHead").querySelector(".t").textContent=t("版本时间线");
+    renderVersions();
+  }catch(e){VERSIONS=[];renderVersions();}
+}
+function renderVersions(){
+  const body=$("#vpBody"); if(!body)return;
+  body.innerHTML="";
+  if(!VERSIONS.length){body.innerHTML=tr('<p class="hint">还没有版本。点「保存新版本」生成第一个历史版本。</p>');return;}
+  [...VERSIONS].reverse().forEach(v=>{
+    const d=document.createElement("div"); d.className="vitem"+((CUR&&v.path===CUR.path)?" cur":"");
+    const time=new Date(v.mtime*1000).toLocaleString(LANG==="zh"?"zh-CN":"en-US");
+    d.innerHTML=`<div class="vt"><span class="vb">v${v.v} · ${esc(v.name)}</span></div>
+      <div class="vm">${(v.size/1024).toFixed(0)} K · ${time}</div>`;
+    const acts=document.createElement("div"); acts.className="vactions";
+    const bOpen=document.createElement("button"); bOpen.textContent=t("查看");
+    bOpen.onclick=()=>openFile({path:v.path,size:v.size,mtime:v.mtime});
+    const bDiff=document.createElement("button"); bDiff.textContent=t("对比");
+    bDiff.onclick=()=>showDiffPicker(v.path);
+    acts.appendChild(bOpen); acts.appendChild(bDiff); d.appendChild(acts);
+    body.appendChild(d);
+  });
+}
+async function compactHistory(){
+  if(!CUR||!CUR.path){toast("先打开一个文件，再看它的版本历史");return;}
+  const keep=10;
+  if(!confirm(tf("压缩历史：保留原件 + 最近 {0} 个版本，更早的版本会移进回收站（可还原）。确定继续？",keep)))return;
+  try{
+    const j=await api("/api/compact",{p:CUR.path,keep});
+    toast(j.compacted?tf("已压缩 {0} 个旧版本进回收站（可还原）",j.compacted):tr("没有需要压缩的旧版本"));
+    await loadVersions(CUR.path);
+  }catch(e){toast(tf("压缩失败：{0}",e.message||e));}
+}
+async function showDiffPicker(basePath){
+  if(!VERSIONS.length){toast("至少要有两个版本才能对比");return;}
+  const box=$("#diffPickList"); box.innerHTML="";
+  const mk=(title,arr)=>{
+    const lab=document.createElement("p");lab.className="hint";lab.textContent=title;box.appendChild(lab);
+    arr.forEach(v=>{const b=document.createElement("button");b.style.cssText="display:block;width:100%;text-align:left;margin-bottom:6px";
+      b.textContent=`v${v.v} · ${v.name}`;b.onclick=()=>{pickA=basePath;pickB=v.path;$("#dlgDiffPick").close();runDiff(pickA,pickB);};box.appendChild(b);});
+  };
+  let pickA=basePath;
+  mk("以当前文件为 A，选 B 版本对比：",[...VERSIONS].reverse());
+  $("#dlgDiffPick").showModal();
+}
+async function runDiff(p1,p2){
+  const j=await api(`/api/diff?p1=${encodeURIComponent(p1)}&p2=${encodeURIComponent(p2)}`);
+  const rows=document.getElementById("diffRows"); rows.innerHTML="";
+  j.rows.forEach(r=>{
+    const d=document.createElement("div"); d.className="drow "+(r[0]===" "?"equal":r[0]==="-"?"del":r[0]==="+"?"add":"rep");
+    const a=document.createElement("span"),b=document.createElement("span");
+    a.textContent=r[1]; b.textContent=r[2]; d.appendChild(a); d.appendChild(b); rows.appendChild(d);
+  });
+  document.getElementById("diffLegend").textContent=`A: ${p1.split("/").pop()}  |  B: ${p2.split("/").pop()}`;
+  document.getElementById("vpBody").style.display="none"; document.getElementById("diffView").style.display="flex";
+  openVersionPanel(true);
+  document.body.classList.add("diffing");  // 临时放出版本栏显示对比结果
+}
+function startEdit(){
+  if(!CUR)return;
+  $("#view").style.display="none"; $("#editor").style.display="flex";
+  $("#editBox").value=CUR.content; $("#btnEdit").disabled=true; $("#editBox").focus();
+}
+function cancelEdit(){
+  $("#view").style.display=""; $("#editor").style.display="none"; $("#btnEdit").disabled=false;
+}
+async function doSave(){
+  if(!CUR)return;
+  const j=await api("/api/save",{p:CUR.path,content:$("#editBox").value});
+  toast(tf("已生成新版本：{0}",j.saved.split("/").pop()));
+  cancelEdit(); await refreshTree(); await openFile({path:j.saved});
+}
+async function delFile(){
+  if(!CUR)return;
+  if(!confirm(tf("确定删除「{0}」？\n会先进入程序回收站，只有你能还原和清空。",CUR.name)))return;
+  const j=await api("/api/delete",{p:CUR.path}); toast("已移入程序回收站（Ctrl+Z 可撤销）");
+  if(j&&j.id) DELETE_STACK.push({id:j.id,orig:j.orig});
+  CUR=null; $("#viewbar").style.display="none"; $("#view").style.display="";
+  $("#view").innerHTML=tr('<div class="empty"><p>已删除，可在「回收站」还原（Ctrl+Z 撤销）</p></div>');
+  await refreshTree();
+}
+// D3：清除整个文件夹（含其中所有文件）进回收站——三段式，可还原可撤销，AI 只读边界不变
+// D3（11-30 二次验收澄清）：清空目录栏＝只清 UI 显示，磁盘文件一个不动。
+function clearTreeView(){
+  TREE=null; CUR=null; FILTER="";
+  $("#filter").value=""; $("#filter").disabled=true;
+  $("#viewbar").style.display="none";
+  $("#view").style.display="";
+  $("#view").innerHTML=tr('<div class="empty"><p>目录栏已清空（磁盘文件未改动，点「加载书架」重新载入）</p></div>');
+  $("#tree").innerHTML=tr('<div class="empty" style="padding:40px 8px"><p>尚未打开工作区</p></div>');
+  toast("目录栏已清空（未删除任何文件）");
+}
+async function undoDelete(){
+  if(!DELETE_STACK.length){toast("没有可撤销的删除");return;}
+  const item=DELETE_STACK.pop();
+  try{
+    await api("/api/restore",{id:item.id});
+    toast(tf("已撤销删除，文件已还原：{0}",item.orig.split("/").pop()));
+    await refreshTree();
+    const node=findNodeByPath(item.orig); if(node)await openFile(node);
+  }catch(e){toast(tf("撤销失败：{0}　可到回收站手动还原",e.message||e));}
+}
+function findNodeByPath(path){
+  if(!TREE)return null;
+  const walk=n=>{ if(n.path===path)return n; for(const c of (n.children||[])){const r=walk(c);if(r)return r;} return null; };
+  return walk(TREE);
+}
+
+/* ============ 回收站 ============ */
+async function showTrash(){
+  const j=await api("/api/trash"); const box=$("#trashList");
+  box.innerHTML=j.items.length?"":tr('<p class="hint">回收站是空的。</p>');
+  j.items.forEach(it=>{
+    const d=document.createElement("div"); d.className="trash-item";
+    d.innerHTML=`<span>${it.is_dir?"📁":"📄"}</span><span class="nm">${esc(it.name)}</span>
+      <span class="meta">${tr("原位置 ")}${esc(it.orig)} · ${new Date(it.time*1000).toLocaleString(LANG==="zh"?"zh-CN":"en-US")}</span>
+      <div class="spacer"></div>`;
+    const btn=document.createElement("button"); btn.textContent=t("还原");
+    btn.onclick=async()=>{await api("/api/restore",{id:it.id});toast("已还原");d.remove();await refreshTree();};
+    d.appendChild(btn); box.appendChild(d);
+  });
+  switchTab("prog"); $("#dlgTrash").showModal();
+}
+function switchTab(name){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+  ["prog","sys","perm"].forEach(x=>document.getElementById("tab-"+x).style.display=x===name?"":"none");
+}
+async function emptyTrash(){
+  if(!confirmT("清空程序回收站？\n文件将送入系统回收站（还有最后一道捞回机会）。"))return;
+  const j=await api("/api/empty_trash",{}); toast(tf("已清空 {0} 项 → 系统回收站",j.cleared));
+  $("#dlgTrash").close();
+}
+
+/* ============ 工作区 ============ */
+async function refreshTree(){const j=await api("/api/tree");TREE=j.tree;renderTree();}
+async function openWorkspace(path){
+  const j=await api("/api/open",{path});
+  $("#wslabel").textContent=j.workspace; $("#wslabel").title=j.workspace;
+  $("#filter").disabled=false; await refreshTree(); $("#dlgOpen").close();
+  toast(tf("工作区已打开：{0}",j.workspace));
+  // 磁盘告警（v1.0）：版本/回收站超阈值时提示，只提示一次不打断
+  api("/api/usage").then(u=>{ if(u&&u.warn&&u.warn.length) setTimeout(()=>toast(tf("⚠ {0}",u.warn[0])),1800); }).catch(()=>{});
+  // 首开引导：教程当第一个文件
+  const first=findFirstTutorial();
+  if(FIRST&&first){ setTimeout(()=>{ if(!userOpened&&!CUR)openFile(first); },400); }
+}
+function findFirstTutorial(){
+  if(!TREE)return null;
+  const walk=n=>{
+    for(const c of (n.children||[])){
+      if(c.type==="file"&&/使用说明|readme|教程|guide/i.test(c.name))return c;
+      if(c.type==="dir"){const r=walk(c);if(r)return r;}
+    }
+    return null;
+  };
+  return walk(TREE);
+}
+async function newFile(){
+  const p=$("#newPath").value.trim(); if(!p)return;
+  const j=await api("/api/new",{p,content:"\n"});
+  toast(tf("已新建：{0}",j.created.split("/").pop())); $("#dlgNew").close();
+  await refreshTree(); await openFile({path:j.created,size:0,mtime:Date.now()/1000});
+}
+
+/* ============ 版本栏 / 沉浸 / 底纹 ============ */
+/* 布局件：分割条拖拽 + 左边栏折叠，宽度/状态全存 state.json */
+function applyLayout(ui){
+  const h=document.documentElement;
+  if(ui.treeW)h.style.setProperty("--tree-w",Math.max(140,Math.min(520,ui.treeW))+"px");
+  if(ui.verW)h.style.setProperty("--ver-w",Math.max(200,Math.min(560,ui.verW))+"px");
+  document.body.classList.toggle("has-right",!!ui.versionOpen);
+}
+function setSidebar(on){
+  document.body.classList.toggle("sidebar-off",!on);
+  const b=document.getElementById("btnSidebar"); if(b)b.textContent=on?"◧":"◨";
+  storeState({sidebarOff:!on});
+}
+function initSplitter(id,side){
+  const el=document.getElementById(id); if(!el)return;
+  el.addEventListener("mousedown",e=>{
+    e.preventDefault();
+    const r=document.querySelector("main").getBoundingClientRect();
+    const key=side==="left"?"--tree-w":"--ver-w";
+    el.classList.add("drag"); document.body.classList.add("dragging");
+    const move=ev=>{
+      let v=side==="left"?ev.clientX-r.left:r.right-ev.clientX;
+      v=Math.max(side==="left"?140:200,Math.min(side==="left"?520:560,v));
+      document.documentElement.style.setProperty(key,v+"px");
+    };
+    const up=()=>{
+      document.removeEventListener("mousemove",move);
+      document.removeEventListener("mouseup",up);
+      el.classList.remove("drag"); document.body.classList.remove("dragging");
+      const v=parseInt(getComputedStyle(document.documentElement).getPropertyValue(key),10);
+      if(v)storeState(side==="left"?{treeW:v}:{verW:v});
+    };
+    document.addEventListener("mousemove",move);
+    document.addEventListener("mouseup",up);
+  });
+}
+function openVersionPanel(on){
+  $("#versionPanel").classList.toggle("open",on);
+  document.body.classList.toggle("has-right",on);
+  storeState({versionOpen:on});
+  if(!on){document.body.classList.remove("diff-full"); $("#btnDiffFull").textContent=t("⛶ 本栏全屏"); document.getElementById("diffView").style.display="none";document.getElementById("vpBody").style.display="";document.body.classList.remove("diffing");}
+}
+function setImmersive(on){
+  document.body.classList.toggle("immersive",on);
+  // D5 加固：内联样式硬控"退出全屏"按钮——非沉浸态直接 display:none，
+  // 内联优先级高于任何 CSS 规则，杜绝 specificity 泄漏导致它出现在完整顶栏。
+  const ex=document.getElementById("imExit"); if(ex)ex.style.display=on?"inline-flex":"none";
+  // 11-30 东哥#7：全屏(进入)按钮已下移到 viewbar，与"退出全屏"互斥——沉浸态隐藏自己、非沉浸态显示
+  const bi=document.getElementById("btnImmersive"); if(bi)bi.style.display=on?"none":"inline-flex";
+  // D7 修复：进出沉浸态都保留对比栏(diffing + diffView)，切换全屏不再让对比结果消失。
+  // 对比态只由"返回"按钮(btnDiffBack)/手动收起版本栏显式清理，不再跟随全屏开关。
+  storeState({immersive:on});
+}
+function applyStored(){
+  const ui=STATE_UI;
+  THEME=ui.theme||"titanium"; LANG=ui.lang||"zh"; FIRST=ui.firstRun!==false;
+  DIM=ui.dim!=null?ui.dim:28; TEX=ui.paper||"";
+  if(TEX==="pattern")TEX="h"; if(TEX==="carbon")TEX="d45"; // 旧值迁移
+  TEX_TC=ui.texTc||"ink"; TEX_CUSTOM=ui.texCustom||"#7d8790";
+  TEX_GAP=ui.texGap!=null?ui.texGap:4; TEX_W=ui.texW!=null?ui.texW:1;
+  TEX_IMG=ui.texImg||""; TEX_IMG_ANG=ui.texImgAng||0; TEX_IMG_MODE=ui.texImgMode||"cover"; COMPACT=ui.compact!==false;
+  DOC_SIZE=ui.docSize!=null?ui.docSize:15; DOC_WEIGHT=ui.docWeight||400; PAPER_COLOR=ui.paperColor||"";
+  document.documentElement.setAttribute("data-theme",THEME==="titanium"?"":THEME);
+  document.body.classList.toggle("compact",COMPACT);
+  applyLang(); buildThemeSel(); applyLogo(); applyPaper(); applyType(); applyPaperColor();
+  applyLayout(ui);
+  // 11-30 东哥：版本时间线默认关闭——每次启动都收起，不再记忆上次展开状态（对比时由 runDiff 临时展开）
+  openVersionPanel(false);
+  // 沉浸态只在已有打开文件时恢复：没文件时顶栏侧栏全藏+viewbar 未显=整窗空白死锁（11-30 实测）
+  // D5：初始化即按沉浸态硬控退出按钮（非沉浸态不出现在完整顶栏）
+  const _ex=document.getElementById("imExit"); if(_ex)_ex.style.display="none";
+  // 全屏(进入)按钮初始化显示（沉浸态由 setImmersive 负责隐藏）
+  const _bi=document.getElementById("btnImmersive"); if(_bi)_bi.style.display="inline-flex";
+  if(ui.immersive&&CUR)setImmersive(true);
+  else if(ui.immersive)storeState({immersive:false});
+  if(ui.sidebarOff)setSidebar(false);
+  // 11-30 东哥口径变更：开场动画改为每次启动都播（标志渐现→定格→渐退→主界面淡入，2.6s）
+  // 不再依赖 state.firstRun；播完只摘 class，不写 state
+  document.body.classList.add("firstRun");
+  setTimeout(()=>document.body.classList.remove("firstRun"),2700);
+}
+let STATE_UI={};
+
+/* ============ Markdown 渲染（纯手写，离线可用） ============ */
+function inline(s,basePath){
+  return esc(s)
+    .replace(/`([^`]+)`/g,"<code>$1</code>")
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,alt,src)=>{
+      const rel=/^https?:/.test(src)?null:relImg(basePath,src);
+      return rel?`<img alt="${alt}" data-rel="${esc(rel)}">`:`<img alt="${alt}" src="${esc(src)}">`;})
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(m,tx,href)=>/^https?:/.test(href)?`<a href="${esc(href)}" target="_blank">${tx}</a>`:`<a href="#" onclick="return false" title="${esc(href)}">${tx}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>")
+    .replace(/~~([^~]+)~~/g,"<del>$1</del>");
+}
+function relImg(basePath,src){
+  const dir=basePath&&basePath.includes("/")?basePath.slice(0,basePath.lastIndexOf("/")):"";
+  let p=(dir?dir+"/":"")+src.replace(/^\.\//,""); const parts=[];
+  p.split("/").forEach(seg=>{if(seg==="..")parts.pop();else if(seg&&seg!==".")parts.push(seg);});
+  return parts.join("/");
+}
+function mdRender(text){
+  const lines=text.split(/\r?\n/); let html=[],i=0,inCode=false,codeBuf=[],listStack=[];
+  const closeLists=()=>{while(listStack.length)html.push("</"+listStack.pop()+">");};
+  for(;i<lines.length;i++){
+    const L=lines[i];
+    if(/^```/.test(L.trim())){
+      if(inCode){html.push("<pre><code>"+esc(codeBuf.join("\n"))+"</code></pre>");codeBuf=[];inCode=false;}
+      else{closeLists();inCode=true;} continue;
+    }
+    if(inCode){codeBuf.push(L);continue;}
+    if(/^\s*$/.test(L)){closeLists();continue;}
+    const h=L.match(/^(#{1,4})\s+(.*)/);
+    if(h){closeLists();const n=h[1].length;html.push(`<h${n}>${inline(h[2],CUR&&CUR.path)}</h${n}>`);continue;}
+    if(/^\s*(---+|\*\*\*+)\s*$/.test(L)){closeLists();html.push("<hr>");continue;}
+    if(/^\s*>\s?/.test(L)){closeLists();html.push("<blockquote>"+inline(L.replace(/^\s*>\s?/,""),CUR&&CUR.path)+"</blockquote>");continue;}
+    if(/^\s*\|.*\|\s*$/.test(L)&&i+1<lines.length&&/^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1])){
+      closeLists();const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>inline(c.trim(),CUR&&CUR.path));
+      let tb="<table><thead><tr>"+cells(L).map(c=>"<th>"+c+"</th>").join("")+"</tr></thead><tbody>";
+      i+=2;while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i])){tb+="<tr>"+cells(lines[i]).map(c=>"<td>"+c+"</td>").join("")+"</tr>";i++;}
+      i--;tb+="</tbody></table>";html.push(tb);continue;
+    }
+    const ul=L.match(/^\s*[-*]\s+(.*)/),ol=L.match(/^\s*\d+[.、]\s+(.*)/);
+    if(ul){
+      if(listStack[listStack.length-1]!=="ul"){closeLists();listStack.push("ul");html.push("<ul>");}
+      let body=ul[1];const cb=body.match(/^\[( |x|X)\]\s+(.*)/);
+      if(cb)body=`<span class="checkbox">${cb[1].toLowerCase()==="x"?"☑":"☐"}</span>`+inline(cb[2],CUR&&CUR.path);
+      else body=inline(body,CUR&&CUR.path);
+      html.push("<li>"+body+"</li>");continue;
+    }
+    if(ol){
+      if(listStack[listStack.length-1]!=="ol"){closeLists();listStack.push("ol");html.push("<ol>");}
+      html.push("<li>"+inline(ol[1],CUR&&CUR.path)+"</li>");continue;
+    }
+    closeLists();html.push("<p>"+inline(L,CUR&&CUR.path)+"</p>");
+  }
+  if(inCode)html.push("<pre><code>"+esc(codeBuf.join("\n"))+"</code></pre>");
+  closeLists();return html.join("\n");
+}
+
+/* ============ 事件绑定 ============ */
+let BR_PATH="";  // 内置浏览器当前目录
+function renderCrumb(){
+  const box=$("#brCrumb"); box.innerHTML="";
+  const norm=(BR_PATH||"").replace(/\\/g,"/").replace(/\/$/,"");  // C:/Users/x
+  const crumbs=[{name:"此电脑",path:""}];
+  if(norm){
+    const segs=norm.split("/");            // ["C:","Users","x"]
+    let acc="";
+    segs.forEach((s,i)=>{
+      acc = i===0 ? s+"/" : acc+s+"/";    // C:/ , C:/Users/ , ...
+      crumbs.push({name:s,path:acc.replace(/\/$/,"")});
+    });
+  }
+  crumbs.forEach((c,i)=>{
+    if(i){const s=document.createElement("span");s.className="br-sep";s.textContent="›";box.appendChild(s);}
+    const el=document.createElement("span");el.textContent=c.name;el.title=c.path||tr("此电脑");
+    el.onclick=()=>browseTo(c.path);box.appendChild(el);
+  });
+}
+async function browseTo(path){
+  const list=$("#folderList");
+  list.innerHTML=tr('<div class="folder-empty">加载中…</div>');
+  try{
+    const j=await api("/api/browse",{path:path||""});
+    BR_PATH=j.cur||"";
+    $("#openPath").value=BR_PATH;
+    renderCrumb();
+    list.innerHTML="";
+    if(!j.items.length){list.innerHTML='<div class="folder-empty">'+tr(BR_PATH?"（空文件夹）":"未发现磁盘分区")+'</div>';return;}
+    j.items.forEach(it=>{
+      const row=document.createElement("div");row.className="folder-row";
+      row.innerHTML=tr('<span class="ic">📁</span><span class="nm"></span><span class="go">进入 ›</span>');
+      row.querySelector(".nm").textContent=it.name;
+      row.title=it.path;
+      row.onclick=()=>browseTo(it.path);
+      list.appendChild(row);
+    });
+  }catch(e){ list.innerHTML='<div class="folder-empty">'+tr("加载失败：")+esc(e.message)+'</div>'; }
+}
+// 打开文件夹：默认走内置文件夹浏览器。
+// pythonw 后台进程弹系统 #32770 对话框抢不到 Windows 前台，实测不可靠；
+// 系统原生对话框降级为弹窗底部的「系统选择窗口」可选按钮，选中后回填路径。
+async function showOpenDialog(){
+  // 先请服务端把整个 Chrome --app 窗口拉到 Windows 前台，再弹窗。
+  // <dialog> 只在本窗口内置顶，窗口本身被别的程序盖住时弹窗照样看不见。
+  try{ await fetch("/api/front",{cache:"no-store"}).catch(()=>{}); }catch(e){}
+  $("#openPath").value=$("#wslabel").title==="未打开工作区"?"":$("#wslabel").title;
+  $("#dlgOpen").showModal();
+  browseTo($("#openPath").value.trim());
+}
+$("#btnOpen").onclick=showOpenDialog;
+$("#btnOpen").addEventListener("contextmenu",e=>{e.preventDefault();showOpenDialog();});
+$("#openCancel").onclick=()=>$("#dlgOpen").close();
+$("#openGo").onclick=()=>{const p=$("#openPath").value.trim();if(p)openWorkspace(p);else toast("请先选一个文件夹");};
+$("#openPath").addEventListener("keydown",e=>{if(e.key==="Enter")$("#openGo").click();});
+$("#openBrowseUp").onclick=()=>{
+  let p=BR_PATH.replace(/\\/g,"/").replace(/\/$/,"");
+  if(!p){browseTo("");return;}
+  const i=p.lastIndexOf("/");
+  browseTo(i>0?p.slice(0,i):"");
+};
+$("#openSysDlg").onclick=async()=>{
+  const b=$("#openSysDlg"),old=b.textContent;
+  b.disabled=true; b.textContent=tr("选择中…");
+  try{
+    const j=await api("/api/pick_folder",{initial:$("#openPath").value.trim()});
+    if(j.path){ $("#openPath").value=j.path; browseTo(j.path); }
+    else toast("已取消，或系统对话框未能弹出——可直接用上方列表浏览");
+  }catch(e){ toast(tf("系统窗口出错：{0}　可直接用列表浏览",e.message)); }
+  finally{ b.disabled=false; b.textContent=old; }
+};
+$("#filter").addEventListener("input",e=>{FILTER=e.target.value.trim().toLowerCase();renderTree();});
+$("#btnNew").onclick=()=>{$("#newPath").value="";$("#dlgNew").showModal();$("#newPath").focus();};
+$("#newCancel").onclick=()=>$("#dlgNew").close();
+$("#newGo").onclick=newFile;
+$("#newPath").addEventListener("keydown",e=>{if(e.key==="Enter")newFile();});
+$("#btnEdit").onclick=startEdit; $("#btnCancelEdit").onclick=cancelEdit;
+$("#btnSave").onclick=doSave; $("#btnSave2").onclick=doSave; $("#btnDel").onclick=delFile;
+$("#btnTrash").onclick=showTrash; $("#trashClose").onclick=()=>$("#dlgTrash").close();
+$("#trashEmpty").onclick=emptyTrash;
+$("#btnRestore").onclick=showTrash;
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$("#btnVersion").onclick=()=>openVersionPanel(!$("#versionPanel").classList.contains("open"));
+$("#btnVpClose").onclick=()=>openVersionPanel(false);
+$("#btnCompact").onclick=()=>compactHistory();
+$("#btnDiff").onclick=()=>showDiffPicker(CUR&&CUR.path);
+$("#btnDiffBack").onclick=()=>{document.body.classList.remove("diff-full"); $("#btnDiffFull").textContent=t("⛶ 本栏全屏"); document.getElementById("diffView").style.display="none";document.getElementById("vpBody").style.display="";document.body.classList.remove("diffing");};
+// D8：对比栏自身全屏/恢复（不影响正文的全屏沉浸态）
+$("#btnDiffFull").onclick=()=>{
+  const on=!document.body.classList.contains("diff-full");
+  document.body.classList.toggle("diff-full",on);
+  $("#btnDiffFull").textContent=on?t("⤢ 恢复"):t("⛶ 本栏全屏");
+};
+$("#diffPickCancel").onclick=()=>$("#dlgDiffPick").close();
+$("#btnTheme").onclick=e=>{e.stopPropagation();const m=document.getElementById("themeMenu");m.classList.toggle("show");document.querySelector("header").classList.toggle("popopen",m.classList.contains("show"));};
+document.addEventListener("click",e=>{if(!$("#themeMenu").contains(e.target)&&e.target.id!=="btnTheme")closeThemeMenu();});
+$("#btnLang").onclick=()=>{
+  LANG=LANG==="zh"?"en":"zh";
+  applyLang(); buildThemeSel(); renderVersions();
+  // 问题4：切语言后重渲染所有动态区域（目录树空态 / 当前文件 / 版本列表），
+  // 否则这些在生成时就写死的中文不会随语言切换
+  refreshTree();
+  if(CUR&&CUR.path) openFile(CUR).catch(()=>{});
+  storeState({lang:LANG});
+};
+$("#btnImmersive").onclick=()=>setImmersive(!document.body.classList.contains("immersive"));
+// D6 修复：左边缘退出改为"悬停停留 600ms 才退出"，避免鼠标路过误触导致全屏自动跳回
+let imEdgeTimer=null;
+$("#imEdge").onmouseenter=()=>{clearTimeout(imEdgeTimer);imEdgeTimer=setTimeout(()=>setImmersive(false),600);};
+$("#imEdge").onmouseleave=()=>{clearTimeout(imEdgeTimer);};
+$("#imExit").onclick=()=>setImmersive(false);
+$("#btnClearTree").onclick=()=>clearTreeView();
+$("#btnSidebar").onclick=()=>setSidebar(document.body.classList.contains("sidebar-off"));
+initSplitter("treeSplitter","left");
+initSplitter("verSplitter","right");
+// D9 兜底：动态插入的带 title 元素（版本列表/对话框）也即时英译
+new MutationObserver(ms=>{
+  if(LANG!=="en")return;
+  for(const m of ms)for(const n of m.addedNodes){
+    if(n.nodeType!==1)continue;
+    if(n.title)translateTitles(n.parentElement);
+    translateTitles(n);
+  }
+}).observe(document.body,{childList:true,subtree:true});
+$("#btnCompact").onclick=()=>{COMPACT=!COMPACT;document.body.classList.toggle("compact",COMPACT);storeState({compact:COMPACT});toast(COMPACT?"极简窗口":"完整顶栏");};
+$("#btnPaper").onclick=e=>{e.stopPropagation();$("#paperPop").classList.toggle("show");};
+/* 观感件：字号 / 字重 / 正文纸色（临时覆盖，可一键恢复主题默认） */
+$("#fsRange").addEventListener("input",e=>{DOC_SIZE=+e.target.value;applyType();});
+$("#fsRange").addEventListener("change",()=>storeState(typePatch()));
+document.querySelectorAll("#fwBtns button").forEach(b=>b.onclick=()=>{DOC_WEIGHT=+b.dataset.fw;applyType();storeState(typePatch());});
+$("#paperColor").addEventListener("input",e=>{PAPER_COLOR=e.target.value;applyPaperColor();});
+$("#paperColor").addEventListener("change",()=>storeState(typePatch()));
+$("#btnPaperColorReset").onclick=()=>{PAPER_COLOR="";applyPaperColor();storeState(typePatch());toast("已恢复主题默认纸色");};
+/* 一键接入：后端只给人档 cookie 返回地址+agent token+规程，复制即可发给AI 助手 */
+$("#btnAgent").onclick=async()=>{
+  try{
+    const j=await api("/api/agent_info");
+    const text=j.text||"";
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
+    else{const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0";
+      document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+    toast("接入信息已复制，发给AI 助手即可");
+  }catch(e){toast(tf("复制失败：{0}",e.message));}
+};
+document.addEventListener("click",e=>{if(!$("#paperPop").contains(e.target)&&e.target.id!=="btnPaper")$("#paperPop").classList.remove("show");});
+$("#dimRange").addEventListener("input",e=>{DIM=+e.target.value;applyPaper();});
+$("#dimRange").addEventListener("change",()=>storeState(texPatch()));
+$("#texGap").addEventListener("input",e=>{TEX_GAP=+e.target.value;applyPaper();});
+$("#texGap").addEventListener("change",()=>storeState(texPatch()));
+$("#texW").addEventListener("input",e=>{TEX_W=+e.target.value;applyPaper();});
+$("#texW").addEventListener("change",()=>storeState(texPatch()));
+document.querySelectorAll("#texBtns button").forEach(b=>b.onclick=()=>{TEX=b.dataset.tex;applyPaper();storeState(texPatch());});
+document.querySelectorAll("#texColorBtns button").forEach(b=>b.onclick=()=>{TEX_TC=b.dataset.tc;applyPaper();storeState(texPatch());});
+$("#texColor").addEventListener("input",e=>{TEX_CUSTOM=e.target.value;TEX_TC="custom";applyPaper();});
+$("#texColor").addEventListener("change",()=>storeState(texPatch()));
+// 选图：原生 file input 藏起来，按钮触发；记录文件名；角度归零
+$("#texFileBtn").onclick=()=>$("#texFile").click();
+$("#texFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return;
+  if(f.size>2*1024*1024){toast("图片请小于 2M");return;}
+  $("#texFileName").textContent=f.name;
+  const rd=new FileReader();
+  rd.onload=()=>{ TEX_IMG=rd.result; TEX_IMG_ANG=0; applyPaper(); storeState(texPatch()); toast("图片已加载"); };
+  rd.readAsDataURL(f);
+});
+// 旋转：每点一次在原图基础上累积转 90°，canvas 重生成
+$("#texRotBtn").onclick=()=>{
+  if(!TEX_IMG){toast("请先选择一张图片");return;}
+  TEX_IMG_ANG=(TEX_IMG_ANG+90)%360;
+  const img=new Image();
+  img.onload=()=>{
+    const cv=document.createElement("canvas");
+    cv.width=img.height; cv.height=img.width;
+    const ctx=cv.getContext("2d");
+    ctx.translate(cv.width/2,cv.height/2); ctx.rotate(Math.PI/2);
+    ctx.drawImage(img,-img.width/2,-img.height/2);
+    TEX_IMG=cv.toDataURL("image/png");
+    applyPaper(); storeState(texPatch());
+    toast(tf("已旋转 {0}°",TEX_IMG_ANG));
+  };
+  img.src=TEX_IMG;
+};
+document.querySelectorAll("#texImgModeBtns button[data-imode]").forEach(b=>{
+  if(b.dataset.imode==="rot")return;   // rot 是动作按钮，不参与模式高亮
+  b.onclick=()=>{
+    TEX_IMG_MODE=b.dataset.imode;
+    if(!TEX_IMG){toast("请先选择一张图片");}
+    applyPaper(); storeState(texPatch());
+  };
+});
+$("#btnTexImageClear").onclick=()=>{TEX_IMG="";TEX_IMG_ANG=0;$("#texFile").value="";$("#texFileName").textContent=t("未选择");applyPaper();storeState(texPatch());toast("已清除自定义图片");};
+$("#btnResetView").onclick=()=>{DIM=28;TEX="";TEX_TC="ink";TEX_CUSTOM="#7d8790";TEX_GAP=4;TEX_W=1;TEX_IMG="";TEX_IMG_ANG=0;TEX_IMG_MODE="cover";
+  DOC_SIZE=15;DOC_WEIGHT=400;PAPER_COLOR="";
+  applyTheme("titanium");applyPaper();applyType();applyPaperColor();
+  storeState({...texPatch(),...typePatch(),theme:"titanium"});toast("已复原");};
+/* 重播开场动画：临时播一次，不动 state 的 firstRun（首开一次的默认行为不变）。
+   先移除 class + 强制 reflow 再重新加，保证 CSS animation 每次都能重触发。 */
+$("#btnReplayIntro").onclick=()=>{
+  const b=document.body;
+  b.classList.remove("firstRun");
+  void b.offsetWidth;                 // 强制 reflow，重置动画
+  b.classList.add("firstRun");
+  $("#paperPop").classList.remove("show");  // 收起面板，别挡住动画
+  setTimeout(()=>b.classList.remove("firstRun"),2700);  // 播完只摘 class，不写 storeState
+};
+/* 11-30 东哥：窄窗顶栏拖拉——按住横向拖动滚动，拖过之后拦截那次误触点击。
+   此段必须在 btnReplayIntro 回调之外（此前被误嵌进回调，监听从不注册，拖拉失灵） */
+(()=>{
+  const bar=document.querySelector("header");let down=false,sx=0,sl=0,moved=false;
+  // 12-01 东哥：溢出时给顶栏挂 drag-ready，间隙显示抓手光标（可横向拖动提示）
+  const syncDragReady=()=>bar.classList.toggle("drag-ready",bar.scrollWidth>bar.clientWidth+1);
+  syncDragReady();
+  window.addEventListener("resize",syncDragReady);
+  if(window.ResizeObserver)new ResizeObserver(syncDragReady).observe(bar);  // 按钮增减/语言切换改宽度也重测
+  bar.addEventListener("mousedown",e=>{
+    if(e.button!==0)return;
+    if(bar.scrollWidth<=bar.clientWidth+1)return;   // 没溢出就不接管，按钮正常点
+    e.preventDefault();                              // 不选字不聚焦，拖动才顺
+    down=true;moved=false;sx=e.clientX;sl=bar.scrollLeft;});
+  window.addEventListener("mousemove",e=>{if(!down)return;const dx=e.clientX-sx;
+    if(!moved&&Math.abs(dx)>4){moved=true;bar.classList.add("dragging");}
+    if(moved)bar.scrollLeft=sl-dx;});
+  window.addEventListener("mouseup",()=>{down=false;
+    requestAnimationFrame(()=>bar.classList.remove("dragging"));});  // 拖完摘标记，拦截只管拖动那一次
+  bar.addEventListener("click",e=>{if(bar.classList.contains("dragging")){e.stopPropagation();e.preventDefault();}},true);})();
+document.addEventListener("keydown",e=>{
+  // D6 修复：对话框（如对比选择器）打开时，Esc 应交由 dialog 自身关闭，
+  // 不再连带触发 immersive 退出——这是"全屏自动跳回非全屏"的主因之一
+  const openDlg=document.querySelector("dialog[open]");
+  if(e.key==="Escape" && openDlg) return;
+  if(e.key==="Escape"){
+    if($("#editor").style.display==="flex")cancelEdit();
+    else if(document.body.classList.contains("immersive"))setImmersive(false);
+  }
+  // 全键盘底子（观澜）：Delete 进回收站、Ctrl+Z 撤销刚删除。
+  // 焦点在输入框/编辑器时让光标操作优先（含 textarea 原生 Ctrl+Z 文本撤销），不触发文件级快捷键。
+  const tag=(e.target&&e.target.tagName||"").toLowerCase();
+  const typing=(tag==="input"||tag==="textarea"||(e.target&&e.target.isContentEditable));
+  const editing=$("#editor").style.display==="flex";
+  if(typing||editing)return;
+  if(e.key==="Delete"&&CUR){
+    e.preventDefault(); delFile();
+  }else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){
+    e.preventDefault(); undoDelete();
+  }
+});
+
+/* ============ 启动 ============ */
+(async()=>{
+  // token 自愈：server 重启会轮换人档 cookie，旧 cookie 失效时重载一次页面拿新凭证。
+  // sessionStorage 标记保证只自适应重载一次，不会死循环。
+  try{
+    const s=await fetch("/api/session",{credentials:"same-origin"}).then(r=>r.json());
+    if(s.role==="readonly" && !sessionStorage.getItem("mf_reauthed")){
+      sessionStorage.setItem("mf_reauthed","1"); location.reload(); return;
+    }
+    sessionStorage.removeItem("mf_reauthed");
+  }catch(e){}
+  try{ const j=await api("/api/state"); STATE_UI=j.ui||{}; }catch(e){STATE_UI={};}
+  applyStored();
+  try{
+    const w=await api("/api/workspace");
+    if(w.workspace){$("#wslabel").textContent=w.workspace;$("#wslabel").title=w.workspace;
+      $("#filter").disabled=false;await refreshTree();
+      const first=findFirstTutorial(); if(FIRST&&first)setTimeout(()=>{ if(!userOpened&&!CUR)openFile(first); },450);}
+    else renderTree();
+  }catch(e){renderTree();}
+})();
+
+/* ---- 退出自动清理（11-30）：心跳保活 + 明确退出按钮 ----
+   窗口开着 → 每 20s 报一次活；关掉窗口 → 后端 75s 收不到心跳自己退出，
+   旧进程不再残留占 8620 端口（上次"打开还是旧界面"的根因）。 */
+(function(){
+  const beat = () => { try { fetch("/api/beat", {cache:"no-store"}).catch(()=>{}); } catch(e){} };
+  beat();
+  setInterval(beat, 20000);
+  const SKIP_KEY="mf_exit_noask";
+  async function doExit(){
+    try {
+      await fetch("/api/exit", {method:"POST"});
+      // 12-01 东哥：退出后不留提示页，直接关窗；--app 窗口允许 window.close()。
+      // 兜底：若浏览器拦截关窗（普通标签页），300ms 后清成空白，绝不显示"已退出"黑屏提示。
+      try { window.close(); } catch(e) {}
+      setTimeout(()=>{ try{ document.body.innerHTML=''; document.body.style.background='var(--bg)'; }catch(e){} }, 300);
+    } catch(e) {
+      alert(t("退出失败，请在任务管理器结束 MarkFolder.exe。"));
+    }
+  }
+  function askExit(){
+    if(localStorage.getItem(SKIP_KEY)==="1"){ doExit(); return; }
+    $("#exitNoAsk").checked=false;
+    $("#dlgExit").showModal();
+  }
+  $("#btnExit").onclick = askExit;
+  $("#exitCancel").onclick = () => $("#dlgExit").close();
+  $("#exitConfirm").onclick = () => {
+    if($("#exitNoAsk").checked) localStorage.setItem(SKIP_KEY,"1");
+    $("#dlgExit").close();
+    doExit();
+  };
+})();
+</script>
+</body>
+</html>
