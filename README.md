@@ -71,6 +71,13 @@ AI 助手帮你改文件时，最怕两件事：原件被覆盖、删了找不�
 
 完整截图 13 张见 [`界面截图/`](界面截图/)。
 
+### 支持 / Support
+
+如果马福帮到了你，欢迎请作者喝杯咖啡 ☕
+If MarkFolder helps you, feel free to buy the author a coffee ☕
+
+<p align="center"><img src="界面截图/微信打赏码.png" alt="微信打赏 / WeChat donation QR" width="260"></p>
+
 ---
 
 ## English
@@ -122,15 +129,6 @@ Minimum update cadence: **at least once a month** (bug fixes or small features);
 - Fullscreen fixes: diff pane splitter draggable in fullscreen, no more random exits, diff state survives fullscreen; new "pane fullscreen/restore" button
 - All tooltips localized to English (40+ entries)
 - Full-size app icon rebuilt for a crisp taskbar
-
----
-
-### 支持 / Support
-
-如果马福帮到了你，欢迎请作者喝杯咖啡 ☕
-If MarkFolder helps you, feel free to buy the author a coffee ☕
-
-<p align="center"><img src="界面截图/微信打赏码.png" alt="微信打赏 / WeChat donation QR" width="260"></p>
 
 ---
 
