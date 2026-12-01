@@ -125,4 +125,13 @@ Minimum update cadence: **at least once a month** (bug fixes or small features);
 
 ---
 
+### 支持 / Support
+
+如果马福帮到了你，欢迎请作者喝杯咖啡 ☕
+If MarkFolder helps you, feel free to buy the author a coffee ☕
+
+<p align="center"><img src="界面截图/微信打赏码.png" alt="微信打赏 / WeChat donation QR" width="260"></p>
+
+---
+
 MIT License · Repository: `MarkFolder` · Python standard library + single-file frontend
